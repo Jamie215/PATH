@@ -3,7 +3,7 @@ import * as phq4 from './phq4/scoring';
 import * as slanss from './briefslanss/scoring';
 import * as frebaq from './frebaq/scoring';
 import * as tids from './tids/scoring';
-import { TIDS_OUTLOOK } from './tids/definition';
+import { TIDS_OUTLOOK, TIDS_REFERENCES } from './tids/definition';
 import { bandFor, resolveOutlook } from './outlook';
 import { SCREENERS, screenerBySlug } from './screeners';
 import { assessmentBySlug } from './registry';
@@ -166,6 +166,14 @@ describe('recovery outlook', () => {
 
   it('names the zones from best to worst outlook as the score rises', () => {
     expect(TIDS_OUTLOOK.bands.map((b) => b.zone)).toEqual(['Recovery likely', 'Uncertain', 'Recovery unlikely']);
+  });
+
+  it("cites the guide's two papers and its CC BY-NC-SA licence", () => {
+    const [dev, cuts] = TIDS_REFERENCES.citations;
+    expect(dev.text).toMatch(/2016;46\(10\):920-928\.$/);
+    expect(cuts.text).toMatch(/PLoS One\. 2021;16\(3\):e0248745\.$/);
+    expect(cuts.doi).toBe('10.1371/journal.pone.0248745');
+    expect(TIDS_REFERENCES.licence).toContain('CC BY-NC-SA 4.0');
   });
 });
 

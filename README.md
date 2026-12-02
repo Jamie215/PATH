@@ -88,7 +88,10 @@ total score, like PHQ-4. To add one, say with the slug `newtool`:
    name, description and icon in `src/assessments/registry.ts`.
 
 That gives it a survey page (`/newtool/`), a results page and a PDF
-report. A screener with subscales and published recovery figures can also
+report. To list the questionnaire's source papers and licence under
+"References" at the end of the results and the PDF, set `references` in its
+definition (Vancouver style, as in `tids/definition.ts`). A screener with
+prognostic bands and subscales can also
 set `outlook` in its definition (see `tids/definition.ts`): its results page
 and PDF then show a zoned score bar and a decision pathway, and its
 `score()` should return `subscales`. To feed it into Pain Classification, also add
@@ -132,10 +135,11 @@ until you do).
   moderate band as 4–9 but its decision tree says 4–10. The app follows the
   tree, so 10 is moderate (`BANDS` in `assessments/tids/scoring.ts`).
 - **Questionnaire sources and licensing** (MSI, FreBAQ, PHQ-4, Brief
-  S-LANSS) are not yet documented here. TIDS: Walton DM, user's guide
-  V12132022, CC BY-NC-SA 4.0 (non-commercial use; adaptations must stay
-  public). Cut scores and recovery figures: Walton et al., PLoS One
-  2021;16(3):e0248745.
+  S-LANSS) are not yet documented or shown in the app. Once the PI confirms
+  each one's citation, add it as `references` in that screener's definition.
+  TIDS is done: its results and PDF list the two papers its user's guide asks
+  to be cited and its licence (CC BY-NC-SA 4.0: non-commercial use;
+  adaptations must stay public).
 - **Chronic pain pathway** is not built; the intake shows a placeholder.
 
 ## Design tokens

@@ -99,13 +99,6 @@ export const BAND_LABELS: Record<Band, string> = {
   high: 'Minimal or no recovery predicted',
 };
 
-/**
- * Pointer to the validation study, shown under the outlook bar. The study's
- * predictive values are not shown in the report: they describe how well the
- * cut scores performed in that cohort, not this patient's chances.
- */
-export const OUTLOOK_SOURCE = 'For how these cut scores were validated, see Walton et al., PLoS One 2021.';
-
 // --- Types -------------------------------------------------------------------
 
 /** Ordinal rating per item: 0=Never, 1=Occasionally, 2=Often. */

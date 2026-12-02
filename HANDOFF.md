@@ -146,16 +146,18 @@ The Traumatic Injuries Distress Scale (TIDS) measures distress in the first week
 | 4–10 | Uncertain | Moderate or unknown risk (more workup) |
 | 11–24 | Recovery unlikely | Minimal or no recovery predicted |
 
-The report does not show the study's percentages (for example, the share of people scoring 3 or less who recovered). Those figures show how well the cut scores worked in the validation study, not one patient's chances. Instead, a line under the bar points readers to the paper: Walton et al., PLoS One 2021. That line is `OUTLOOK_SOURCE` in `src/assessments/tids/scoring.ts`.
+The report does not show the study's percentages (for example, the share of people scoring 3 or less who recovered). Those figures show how well the cut scores worked in the validation study, not one patient's chances. Readers who want them can follow the references (see below).
 
 - The subscale flags apply only in the moderate and high bands, as in the decision tree. In the low band the pathway stops at "Recovery predicted".
 
 **Recovery outlook (what the results show).** The same picture appears on the TIDS results page, the Pain Classification results and both PDF reports:
 
-1. A **zoned score bar**: 0–24 split into the three zones, with a marker at the patient's total. Under the bar, each zone shows its name and range (the patient's zone in bold), then a one-line pointer to the validation paper. The band's conclusion is not repeated there: it is already on the score card's pill and in the pathway.
+1. A **zoned score bar**: 0–24 split into the three zones, with a marker at the patient's total. Under the bar, each zone shows its name and range (the patient's zone in bold). The band's conclusion is not repeated there: it is already on the score card's pill and in the pathway.
 2. A **decision pathway**: the guide's decision tree redrawn, with the patient's route highlighted (total → band → subscales → focus). The connecting lines branch like the guide's tree: from the total down to the patient's band, then from that band to each flagged subscale. If no subscale is flagged, or the score is in the low band, the route stops at the band. On phones the boxes stack into one column, so a plain line joins the steps instead. Each subscale shows its score, its cutoff, and the suggested focus when flagged.
 
 The bar and the pathway are drawn by `src/components/results/RecoveryOutlook.svelte` and `RecoveryPathway.svelte` on screen, and by `src/lib/pdf/outlook.ts` in the PDFs. Both read the bands and cutoffs from `tids/scoring.ts`.
+
+**References.** The TIDS results page, the Pain Classification results and both PDFs end with a "References" section. It lists, in Vancouver style (the citation style most medical journals use), the two papers the user's guide asks to be cited: the 2016 development paper and the 2021 cut-score paper (with its DOI, a permanent link to the paper, clickable on screen). Then comes the licence line: "TIDS © David M. Walton, December 2022", used under CC BY-NC-SA 4.0. The licence requires this credit. The text is `TIDS_REFERENCES` in `src/assessments/tids/definition.ts`, drawn by `src/components/results/References.svelte` and `drawReferences` in `src/lib/pdf/report-kit.ts`. Other questionnaires can add their own `references` the same way.
 
 ## Pain Classification
 

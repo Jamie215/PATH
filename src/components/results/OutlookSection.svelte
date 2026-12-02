@@ -1,7 +1,6 @@
 <script lang="ts">
   /**
-   * A screener's recovery outlook: the zoned score bar with the published
-   * figures, then the highlighted decision pathway. Used by the screener
+   * A screener's recovery outlook: the zoned score bar, then the highlighted decision pathway. Used by the screener
    * results page and the Pain Classification results.
    */
   import RecoveryOutlook from './RecoveryOutlook.svelte';

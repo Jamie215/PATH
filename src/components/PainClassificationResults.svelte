@@ -17,6 +17,7 @@
   import SomaticBarChart from './SomaticBarChart.svelte';
   import SymptomRadarChart from './SymptomRadarChart.svelte';
   import OutlookSection from './results/OutlookSection.svelte';
+  import References from './results/References.svelte';
   import { get as storeGet, keys } from '../lib/storage';
   import { PAIN_CLASSIFICATION } from '../lib/routes';
   import { PatientNameField, PdfDownload } from '../lib/results.svelte';
@@ -217,6 +218,10 @@
         </li>
       {/each}
     </ul>
+
+    {#if tidsSubscores && TIDS.references}
+      <References references={TIDS.references} heading="References (Injury Distress, TIDS)" />
+    {/if}
 
     <ResultsActions redoHref={PAIN_CLASSIFICATION.intake} error={pdf.error} />
   </section>

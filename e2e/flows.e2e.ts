@@ -71,6 +71,9 @@ test.describe('screeners', () => {
         await expect(page.locator('.scale__tick--active .scale__zone')).toHaveText(top.zone);
         await expect(page.locator('.sub--flag')).toHaveCount(def.outlook.subscales.length);
       }
+      if (def.references) {
+        await expect(page.locator('.refs__list li')).toHaveCount(def.references.citations.length);
+      }
 
       expect(await expectPdf(page, /Download results/)).toMatch(new RegExp(`^${def.report.filenamePrefix}`));
       expect(errors).toEqual([]);
@@ -120,6 +123,7 @@ test('Pain Classification, professional: manual scores → classification → PD
   await expect(page.locator('main')).toContainText('65.7%'); // TIDS does not change the model
   await expect(page.locator('.scale__tick--active .scale__zone')).toHaveText('Uncertain');
   await expect(page.locator('.sub--flag')).toHaveCount(3);
+  await expect(page.getByRole('heading', { name: 'References (Injury Distress, TIDS)' })).toBeVisible();
   await expectPdf(page, /Download results/);
   expect(errors).toEqual([]);
 });

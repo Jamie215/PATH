@@ -4,7 +4,8 @@
    *
    * Reads the scored result from sessionStorage and shows the patient name
    * field, the score card (coloured by the screener's band), the optional
-   * "most bothersome area", the recovery outlook (TIDS), and comments. Cutoffs, bands and report copy all
+   * "most bothersome area", the recovery outlook (TIDS), comments, and the
+   * questionnaire's references when it has them. Cutoffs, bands and report copy all
    * come from the screener's definition — nothing clinical is defined here.
    */
   import { onMount, untrack } from 'svelte';
@@ -12,6 +13,7 @@
   import ResultsHeader from './ResultsHeader.svelte';
   import ResultsActions from './ResultsActions.svelte';
   import OutlookSection from './OutlookSection.svelte';
+  import References from './References.svelte';
   import { get as storeGet, keys } from '../../lib/storage';
   import { assessmentUrl } from '../../lib/routes';
   import { PatientNameField, PdfDownload } from '../../lib/results.svelte';
@@ -99,6 +101,10 @@
       <h2 id="comments-heading" class="section-heading">Other comments</h2>
       <p class="comments-body">{result.comments}</p>
     </section>
+
+    {#if spec.references}
+      <References references={spec.references} />
+    {/if}
 
     <ResultsActions redoHref={homeHref} error={pdf.error} />
   </div>

@@ -70,12 +70,6 @@ export function drawOutlook(
 
   drawSectionHeading(ctx, opts.heading ?? outlook.heading);
   drawBar(ctx, outlook.bands, state.band, total, maxScore);
-
-  for (const line of wrapText(outlook.source, CONTENT_W, ctx.font, 8.5)) {
-    ensureSpace(ctx, 12);
-    drawText(ctx, line, { size: 8.5, color: COLOR_MUTED });
-    moveDown(ctx, 12);
-  }
   moveDown(ctx, 10);
 
   if (subscores) drawPathway(ctx, outlook, state, total, maxScore);

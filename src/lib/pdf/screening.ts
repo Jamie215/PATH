@@ -12,6 +12,7 @@ import {
   createReport,
   drawComments,
   drawNote,
+  drawReferences,
   drawScoreCard,
   drawTitle,
   finalizeReport,
@@ -48,6 +49,7 @@ export async function generateScreeningReport(
     });
   }
   drawComments(ctx, input.result.comments);
+  if (spec.references) drawReferences(ctx, spec.references);
 
   return finalizeReport(ctx);
 }

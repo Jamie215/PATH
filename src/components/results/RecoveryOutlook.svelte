@@ -2,8 +2,8 @@
   /**
    * Recovery outlook headline: the total on a bar split into the screener's
    * zones, with a pin at the score and each zone's name and range beneath it
-   * (the zone names, best to worst, show which way is better), then a
-   * pointer to the source study. (The band's conclusion is on the score
+   * (the zone names, best to worst, show which way is better). The source
+   * papers are listed under "References" at the end of the results. (The band's conclusion is on the score
    * card's pill and in the pathway, so it is not repeated here.) Bands and
    * labels come from the screener's `outlook` (TIDS: tids/scoring.ts).
    */
@@ -28,43 +28,33 @@
   );
 </script>
 
-<div class="outlook">
-  <figure class="scale" aria-label={summary}>
-    <div class="scale__pin-row" aria-hidden="true">
-      <span class="scale__pin" style:left="{pinPct}%">
-        <span class="scale__pin-label">{total}</span>
-        <span class="scale__pin-arrow"></span>
-      </span>
-    </div>
-    <div class="scale__bar" aria-hidden="true">
-      {#each outlook.bands as b (b.key)}
-        <div
-          class="zone zone--{b.tone}"
-          class:zone--active={b.key === band.key}
-          style:flex-grow={b.max - b.min + 1}
-        ></div>
-      {/each}
-    </div>
-    <div class="scale__ticks" aria-hidden="true">
-      {#each outlook.bands as b (b.key)}
-        <div class="scale__tick" class:scale__tick--active={b.key === band.key} style:flex-grow={b.max - b.min + 1}>
-          <span class="scale__zone">{b.zone}</span>
-          <span>{b.min === b.max ? b.min : `${b.min}–${b.max}`}</span>
-        </div>
-      {/each}
-    </div>
-  </figure>
-
-  <p class="outlook__source">{outlook.source}</p>
-</div>
+<figure class="scale" aria-label={summary}>
+  <div class="scale__pin-row" aria-hidden="true">
+    <span class="scale__pin" style:left="{pinPct}%">
+      <span class="scale__pin-label">{total}</span>
+      <span class="scale__pin-arrow"></span>
+    </span>
+  </div>
+  <div class="scale__bar" aria-hidden="true">
+    {#each outlook.bands as b (b.key)}
+      <div
+        class="zone zone--{b.tone}"
+        class:zone--active={b.key === band.key}
+        style:flex-grow={b.max - b.min + 1}
+      ></div>
+    {/each}
+  </div>
+  <div class="scale__ticks" aria-hidden="true">
+    {#each outlook.bands as b (b.key)}
+      <div class="scale__tick" class:scale__tick--active={b.key === band.key} style:flex-grow={b.max - b.min + 1}>
+        <span class="scale__zone">{b.zone}</span>
+        <span>{b.min === b.max ? b.min : `${b.min}–${b.max}`}</span>
+      </div>
+    {/each}
+  </div>
+</figure>
 
 <style>
-  .outlook {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-  }
-
   .scale {
     margin: 0;
   }
@@ -152,13 +142,6 @@
   .scale__tick--active .scale__zone {
     color: var(--color-text);
     font-weight: 600;
-  }
-
-
-  .outlook__source {
-    margin: 0;
-    font-size: 0.85rem;
-    color: var(--color-text-muted);
   }
 
   @media (max-width: 480px) {

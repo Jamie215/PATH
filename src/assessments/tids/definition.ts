@@ -3,13 +3,17 @@
  * recovery outlook (risk bands and subscales) its results show.
  * See `ScreenerDefinition` in ../screening.ts.
  */
-import { SCREENING_DISCLAIMER, type ScreenerDefinition, type ScreenerOutlook } from '../screening';
+import {
+  SCREENING_DISCLAIMER,
+  type ScreenerDefinition,
+  type ScreenerOutlook,
+  type ScreenerReferences,
+} from '../screening';
 import { QUESTIONS, EXPERIENCE_OPTIONS, INTRO } from './questions';
 import {
   BAND_LABELS,
   BANDS,
   MAX_SCORE,
-  OUTLOOK_SOURCE,
   SCORING,
   SUBSCALES,
   score,
@@ -50,7 +54,33 @@ export const TIDS_OUTLOOK: ScreenerOutlook = {
     },
   ],
   subscales: SUBSCALES.map(({ key, label, max, cutoff, focus }) => ({ key, label, max, cutoff, focus })),
-  source: OUTLOOK_SOURCE,
+};
+
+/**
+ * The two papers the user's guide ("How should it be cited?") asks to be
+ * cited, worded as the guide gives them, and its licence. The DOI is the one
+ * the guide links to.
+ */
+export const TIDS_REFERENCES: ScreenerReferences = {
+  citations: [
+    {
+      text:
+        'Walton DM, Krebs D, Moulden D, Wade P, Levesque L, Elliott J, MacDermid JC. ' +
+        'The Traumatic Injuries Distress Scale: a new tool that quantifies distress and has ' +
+        'predictive validity with patient-reported outcomes. ' +
+        'Journal of Orthopedic and Sports Physical Therapy. 2016;46(10):920-928.',
+    },
+    {
+      text:
+        'Walton DM, Elliott JM, Lee J, Fakhereddin M, Seo W. Identification of clinically-useful ' +
+        'cut scores of the Traumatic Injuries Distress Scale (TIDS) for predicting rate of recovery ' +
+        'following musculoskeletal trauma. PLoS One. 2021;16(3):e0248745.',
+      doi: '10.1371/journal.pone.0248745',
+    },
+  ],
+  licence:
+    'TIDS © David M. Walton, December 2022. Used under the Creative Commons ' +
+    'Attribution-NonCommercial-ShareAlike 4.0 International licence (CC BY-NC-SA 4.0).',
 };
 
 export const TIDS: ScreenerDefinition = {
@@ -62,6 +92,7 @@ export const TIDS: ScreenerDefinition = {
   score: (r) => score(r as unknown as TIDSResponse),
   omrTemplate: TIDS_OMR_TEMPLATE,
   outlook: TIDS_OUTLOOK,
+  references: TIDS_REFERENCES,
   report: {
     heading: 'TIDS',
     subtitle: 'Traumatic Injuries Distress Scale — results report',

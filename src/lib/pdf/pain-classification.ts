@@ -10,6 +10,7 @@ import {
   buildFilename as kitBuildFilename,
   createReport,
   drawNote,
+  drawReferences,
   drawRightText,
   drawSectionHeading,
   drawText,
@@ -89,6 +90,9 @@ export async function generatePainClassificationReport(input: PDFInput): Promise
       'diagnosis, and should be interpreted alongside clinical judgement.',
     { rule: true },
   );
+  if (input.tids && TIDS.references) {
+    drawReferences(ctx, TIDS.references, 'References (Injury Distress, TIDS)');
+  }
 
   return finalizeReport(ctx);
 }

@@ -69,8 +69,24 @@ export interface ScreenerOutlook {
   heading: string;
   bands: readonly OutlookBand[];
   subscales: readonly OutlookSubscale[];
-  /** One-line pointer to the source study, shown under the bar. */
-  source: string;
+}
+
+/** One published source, written out in Vancouver (NLM) style. */
+export interface Citation {
+  /** The full reference, e.g. "Walton DM, Elliott JM, … PLoS One. 2021;16(3):e0248745." */
+  text: string;
+  /** Digital Object Identifier, without the "https://doi.org/" prefix. Linked on screen. */
+  doi?: string;
+}
+
+/**
+ * Where a questionnaire comes from, listed under "References" at the end of
+ * its results page and PDF: the papers its author asks to be cited, and the
+ * licence or copyright line the questionnaire is used under.
+ */
+export interface ScreenerReferences {
+  citations: readonly Citation[];
+  licence?: string;
 }
 
 export interface ScreenerScoring {
@@ -149,6 +165,8 @@ export interface ScreenerDefinition {
    * the score and in the PDF (TIDS). Its result carries `subscales`.
    */
   outlook?: ScreenerOutlook;
+  /** Sources and licence, listed at the end of the results and the PDF. */
+  references?: ScreenerReferences;
   areaField?: {
     label: string;
     placeholder: string;
