@@ -12,7 +12,9 @@ All scoring runs client-side; no patient data leaves the browser.
 All current assessments are implemented and score client-side. The
 Sensory Profile and Anxiety & Depression screens are reached as steps
 within the Pain Classification composite rather than as standalone hub
-cards.
+cards. Injury Distress (TIDS) has its own hub card and is also a required
+step in the acute Pain Classification, where it is shown as a recovery
+outlook beside the classification (it does not change the classification).
 
 | Assessment | Status |
 |---|---|
@@ -20,6 +22,7 @@ cards.
 | Body Awareness (FreBAQ) | Available |
 | Sensory Profile (briefSLANSS) | Available (within Pain Classification) |
 | Anxiety & Depression (PHQ-4) | Available (within Pain Classification) |
+| Injury Distress (TIDS) | Available (hub card and within Pain Classification) |
 | Pain Classification Assessment | Available |
 
 ## Getting started
@@ -85,10 +88,15 @@ total score, like PHQ-4. To add one, say with the slug `newtool`:
    name, description and icon in `src/assessments/registry.ts`.
 
 That gives it a survey page (`/newtool/`), a results page and a PDF
-report. To feed it into Pain Classification, also add
+report. A screener with subscales and published recovery figures can also
+set `outlook` in its definition (see `tids/definition.ts`): its results page
+and PDF then show a zoned score bar and a decision pathway, and its
+`score()` should return `subscales`. To feed it into Pain Classification, also add
 `screenerChild(NEWTOOL)` to `ACUTE_CHILDREN` in
 `src/assessments/pain-classification/config.ts`; the model in its
-`scoring.ts` would need new coefficients for it. `npm test` checks the
+`scoring.ts` would need new coefficients for it. (TIDS is the exception:
+it is a composite child, entered as its three subscales, but it is shown
+beside the classification and is not an input to the model.) `npm test` checks the
 pieces agree, for example that the answer sheet has one row per question.
 
 ## Privacy and network use
@@ -120,8 +128,14 @@ until you do).
 - **Clinical thresholds to confirm with the PI:** Brief S-LANSS
   "predominantly neuropathic" at ≥ 3 (`assessments/briefslanss/scoring.ts`)
   and FreBAQ "elevated" at ≥ 12 (`assessments/frebaq/scoring.ts`).
+- **TIDS band for a total of 10:** the TIDS user's guide text gives the
+  moderate band as 4–9 but its decision tree says 4–10. The app follows the
+  tree, so 10 is moderate (`BANDS` in `assessments/tids/scoring.ts`).
 - **Questionnaire sources and licensing** (MSI, FreBAQ, PHQ-4, Brief
-  S-LANSS) are not yet documented here.
+  S-LANSS) are not yet documented here. TIDS: Walton DM, user's guide
+  V12132022, CC BY-NC-SA 4.0 (non-commercial use; adaptations must stay
+  public). Cut scores and recovery figures: Walton et al., PLoS One
+  2021;16(3):e0248745.
 - **Chronic pain pathway** is not built; the intake shows a placeholder.
 
 ## Design tokens
