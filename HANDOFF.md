@@ -153,7 +153,7 @@ The two figures are positive predictive values (the share of people in that scor
 **Recovery outlook (what the results show).** The same picture appears on the TIDS results page, the Pain Classification results and both PDF reports:
 
 1. A **zoned score bar**: 0–24 split into the three zones, with a marker at the patient's total. A caption above the bar shows the direction: a lower score means a better outlook. Each zone's name and range sit under the bar. Below it are the band's conclusion and its short published figure, with the source.
-2. A **decision pathway**: the guide's decision tree redrawn, with the patient's route highlighted (total → band → subscales → focus). Each subscale shows its score, its cutoff, and the suggested focus when flagged.
+2. A **decision pathway**: the guide's decision tree redrawn, with the patient's route highlighted (total → band → subscales → focus). The connecting lines branch like the guide's tree: from the total down to the patient's band, then from that band to each flagged subscale. If no subscale is flagged, or the score is in the low band, the route stops at the band. On phones the boxes stack into one column, so a plain line joins the steps instead. Each subscale shows its score, its cutoff, and the suggested focus when flagged.
 
 The bar and the pathway are drawn by `src/components/results/RecoveryOutlook.svelte` and `RecoveryPathway.svelte` on screen, and by `src/lib/pdf/outlook.ts` in the PDFs. Both read the bands and cutoffs from `tids/scoring.ts`.
 

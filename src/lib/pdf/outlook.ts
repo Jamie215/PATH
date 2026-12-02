@@ -79,7 +79,7 @@ export function drawOutlook(
   }
   moveDown(ctx, 10);
 
-  if (subscores) drawPathway(ctx, outlook, state);
+  if (subscores) drawPathway(ctx, outlook, state, total, maxScore);
 }
 
 /**
@@ -162,20 +162,35 @@ function drawVerdict(ctx: Ctx, band: OutlookBand): void {
   ctx.y = top - boxH - 16;
 }
 
-function drawStepLabel(ctx: Ctx, label: string): void {
-  drawText(ctx, label.toUpperCase(), { size: 8, bold: true, color: COLOR_MUTED });
-  moveDown(ctx, 8);
+function drawStepLabel(ctx: Ctx, label: string, y: number): void {
+  ctx.page.drawText(label.toUpperCase(), { x: MARGIN_X, y, size: 8, font: ctx.fontBold, color: COLOR_MUTED });
 }
 
-/** Vertical connector between pathway rows. */
-function drawConnector(ctx: Ctx): void {
-  ctx.page.drawLine({
-    start: { x: MARGIN_X + 14, y: ctx.y + 4 },
-    end: { x: MARGIN_X + 14, y: ctx.y - 8 },
-    thickness: 1.5,
-    color: COLOR_PRIMARY_TINT,
-  });
-  moveDown(ctx, 22);
+/** Height of a branching connector between two pathway rows. */
+const BRANCH_H = 30;
+
+/**
+ * Branching connector, like the guide's tree: down from `fromX`, across to
+ * the targets, and down into each target with an arrowhead. The step label
+ * sits at the left of it. Leaves `ctx.y` at the top of the next row.
+ */
+function drawBranch(ctx: Ctx, fromX: number, toXs: number[], label: string): void {
+  const top = ctx.y;
+  const mid = top - BRANCH_H / 2;
+  const bottom = top - BRANCH_H;
+  const line = (x1: number, y1: number, x2: number, y2: number) =>
+    ctx.page.drawLine({ start: { x: x1, y: y1 }, end: { x: x2, y: y2 }, thickness: 1.5, color: COLOR_PRIMARY });
+
+  line(fromX, top, fromX, mid);
+  const lo = Math.min(fromX, ...toXs);
+  const hi = Math.max(fromX, ...toXs);
+  if (hi - lo > 0.5) line(lo, mid, hi, mid);
+  for (const x of toXs) {
+    line(x, mid, x, bottom + 6);
+    ctx.page.drawSvgPath('M -4 0 L 4 0 L 0 6 Z', { x, y: bottom + 6, color: COLOR_PRIMARY });
+  }
+  drawStepLabel(ctx, label, mid - 3);
+  ctx.y = bottom - 1;
 }
 
 /** One box of the pathway, with a border that marks it as on the route. */
@@ -191,7 +206,13 @@ function drawBox(ctx: Ctx, x: number, top: number, w: number, h: number, on: boo
   });
 }
 
-function drawPathway(ctx: Ctx, outlook: ScreenerOutlook, state: ReturnType<typeof resolveOutlook>): void {
+function drawPathway(
+  ctx: Ctx,
+  outlook: ScreenerOutlook,
+  state: ReturnType<typeof resolveOutlook>,
+  total: number,
+  maxScore: number,
+): void {
   const gap = 10;
   const colW = (CONTENT_W - 2 * gap) / 3;
   const pad = 8;
@@ -199,7 +220,7 @@ function drawPathway(ctx: Ctx, outlook: ScreenerOutlook, state: ReturnType<typeo
   const inner = colW - 2 * pad;
   const bandLines = outlook.bands.map((b) => wrapText(b.label, inner, ctx.fontBold, 9));
   const bandH = 22 + Math.max(...bandLines.map((l) => l.length)) * 11 + 4;
-  const note = state.band.checksSubscales
+  const note: string[] = state.band.checksSubscales
     ? []
     : wrapText(
         `Not needed at this score: the pathway stops at "${state.band.label}". ` +
@@ -217,13 +238,31 @@ function drawPathway(ctx: Ctx, outlook: ScreenerOutlook, state: ReturnType<typeo
   const focusLines = Math.max(1, ...subs.map((x) => x.focus.length));
   const subH = 14 + titleLines * 11 + 16 + 12 + focusLines * 11 + 6;
 
-  // Keep the whole pathway on one page: heading, two labelled rows, connector.
-  ensureSpace(ctx, 18 + 8 + bandH + 6 + 22 + 8 + (note.length ? note.length * 12 + 4 : 0) + subH + 10);
-  drawText(ctx, 'Decision pathway', { size: 11, bold: true });
-  moveDown(ctx, 18);
+  const colCentre = (i: number) => MARGIN_X + i * (colW + gap) + colW / 2;
+  const bandIndex = outlook.bands.findIndex((b) => b.key === state.band.key);
+  const flagged = state.subscales.flatMap((s, i) => (s.flagged ? [i] : []));
+  if (state.band.checksSubscales && !flagged.length) note.push('No subscale is at or above its cutoff.');
+  const rootH = 24;
 
-  // Row 1: risk band.
-  drawStepLabel(ctx, 'Risk band');
+  // Keep the whole pathway on one page: heading, root, two rows, connectors.
+  ensureSpace(
+    ctx,
+    18 + rootH + BRANCH_H + bandH + (flagged.length ? BRANCH_H : 22 + note.length * 12) + subH + 10,
+  );
+  drawText(ctx, 'Decision pathway', { size: 11, bold: true });
+  moveDown(ctx, 12);
+
+  // Root: the total, centred over the middle column like the guide's tree.
+  const rootTop = ctx.y;
+  const rootW = 90;
+  const centreX = MARGIN_X + CONTENT_W / 2;
+  drawBox(ctx, centreX - rootW / 2, rootTop, rootW, rootH, true, 'normal');
+  centred(ctx, `${total} / ${maxScore}`, centreX, rootTop - 16, 11, true, COLOR_TEXT);
+  drawStepLabel(ctx, 'Total score', rootTop - 15);
+  ctx.y = rootTop - rootH;
+
+  // Row 1: risk band, reached from the total.
+  drawBranch(ctx, centreX, [colCentre(bandIndex)], 'Risk band');
   const bandTop = ctx.y;
   outlook.bands.forEach((b, i) => {
     const on = b.key === state.band.key;
@@ -235,16 +274,22 @@ function drawPathway(ctx: Ctx, outlook: ScreenerOutlook, state: ReturnType<typeo
       ctx.page.drawText(line, { x: x + pad, y: bandTop - 27 - k * 11, size: 9, font: ctx.fontBold, color: COLOR_TEXT, opacity });
     });
   });
-  ctx.y = bandTop - bandH - 6;
-  drawConnector(ctx);
+  ctx.y = bandTop - bandH;
 
-  // Row 2: subscales.
-  drawStepLabel(ctx, 'Subscales');
-  for (const line of note) {
-    drawText(ctx, line, { size: 9, color: COLOR_MUTED });
-    moveDown(ctx, 12);
+  // Row 2: subscales. The route branches from the band to each flagged one;
+  // with none flagged (or in the low band) it stops, and a note says why.
+  if (flagged.length) {
+    drawBranch(ctx, colCentre(bandIndex), flagged.map(colCentre), 'Subscales');
+  } else {
+    moveDown(ctx, 18);
+    drawStepLabel(ctx, 'Subscales', ctx.y);
+    moveDown(ctx, 14);
+    for (const line of note) {
+      drawText(ctx, line, { size: 9, color: COLOR_MUTED });
+      moveDown(ctx, 12);
+    }
+    moveDown(ctx, 2);
   }
-  if (note.length) moveDown(ctx, 4);
   const subTop = ctx.y;
 
   subs.forEach(({ s, title, focus }, i) => {
