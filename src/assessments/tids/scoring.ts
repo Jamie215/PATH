@@ -5,8 +5,9 @@
  * version V12132022 (CC BY-NC-SA 4.0). Validation of the cut scores:
  * Walton DM et al., PLoS One 2021;16(3):e0248745.
  *
- * This file is the only place the TIDS cutoffs and subscales are written; the results views, PDFs and the Pain
- * Classification composite import them from here.
+ * This file is the only place the TIDS cutoffs and subscales are written;
+ * the results views, PDFs and the Pain Classification composite import them
+ * from here.
  */
 import {
   commentsOf,
@@ -134,11 +135,6 @@ export const SCORING: ScreenerScoring = {
   tone,
   isElevated: (total) => total > BANDS.lowMax,
 };
-
-/** The subscales at or above their cutoff. */
-export function flaggedSubscales(sub: Subscores): Subscale[] {
-  return SUBSCALES.filter((s) => sub[s.key] >= s.cutoff);
-}
 
 /** The total is the sum of the three subscales (every item is in exactly one). */
 export function fromSubscales(sub: Subscores): number {

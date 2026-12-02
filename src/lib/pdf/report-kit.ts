@@ -27,7 +27,6 @@ export const CONTENT_W = PAGE_W - 2 * MARGIN_X;
 
 export const COLOR_PRIMARY = rgb(0.31, 0.149, 0.514); // #4F2683
 export const COLOR_PRIMARY_TINT = rgb(0.722, 0.624, 0.82); // #B89FD1
-export const COLOR_PRIMARY_TINT_SOFT = rgb(0.91, 0.871, 0.949); // #E8DEF2
 export const COLOR_TEXT = rgb(0.122, 0.122, 0.122); // #1F1F1F
 export const COLOR_MUTED = rgb(0.361, 0.361, 0.361); // #5C5C5C
 export const COLOR_SUBTLE = rgb(0.533, 0.533, 0.533); // #888

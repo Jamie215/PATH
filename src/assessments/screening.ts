@@ -62,7 +62,8 @@ export interface OutlookBand {
 
 /**
  * A prognostic outlook drawn as a zoned bar plus a decision pathway: which
- * band the total falls in and which subscales are flagged. Used by TIDS; built from its scoring.ts.
+ * band the total falls in and which subscales are flagged. Used by TIDS;
+ * built from its scoring.ts.
  */
 export interface ScreenerOutlook {
   /** Section heading, e.g. "Recovery outlook". */
@@ -151,14 +152,14 @@ export interface ScreenerDefinition {
     filenamePrefix: string;
   };
   /**
-   * A free-text "most bothersome area" asked before the items (FreBAQ). Its
-   * value is stored as `bothersome_area` and woven into the item wording.
-   */
-  /**
    * A recovery outlook (risk bands and subscales) shown under
    * the score and in the PDF (TIDS). Its result carries `subscales`.
    */
   outlook?: ScreenerOutlook;
+  /**
+   * A free-text "most bothersome area" asked before the items (FreBAQ). Its
+   * value is stored as `bothersome_area` and woven into the item wording.
+   */
   areaField?: {
     label: string;
     placeholder: string;

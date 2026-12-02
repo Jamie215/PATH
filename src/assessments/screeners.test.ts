@@ -128,15 +128,6 @@ describe('TIDS', () => {
     expect(score(0).interpretation).toBe('Recovery predicted');
     expect(score(2).interpretation).toBe('Minimal or no recovery predicted');
   });
-
-  it('flags subscales at their decision-tree cutoffs', () => {
-    expect(tids.flaggedSubscales({ pain: 2, affect: 2, intrusion: 0 })).toEqual([]);
-    expect(tids.flaggedSubscales({ pain: 3, affect: 3, intrusion: 1 }).map((s) => s.key)).toEqual([
-      'pain',
-      'affect',
-      'intrusion',
-    ]);
-  });
 });
 
 describe('recovery outlook', () => {
@@ -162,6 +153,14 @@ describe('recovery outlook', () => {
       ['affect', true],
       ['intrusion', false],
     ]);
+  });
+
+  it('flags each subscale exactly at its decision-tree cutoff', () => {
+    const flagged = (sub: Record<string, number>) =>
+      resolveOutlook(TIDS_OUTLOOK, 7, sub).subscales.filter((x) => x.flagged).map((x) => x.spec.key);
+    // Pain and Negative Affect flag at 3, Intrusion / Hyperarousal at 1.
+    expect(flagged({ pain: 2, affect: 2, intrusion: 0 })).toEqual([]);
+    expect(flagged({ pain: 3, affect: 3, intrusion: 1 })).toEqual(['pain', 'affect', 'intrusion']);
   });
 
   it('names the zones from best to worst outlook as the score rises', () => {
