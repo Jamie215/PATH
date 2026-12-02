@@ -3,7 +3,8 @@
    * Recovery outlook headline: the total on a bar split into the screener's
    * zones, with a pin at the score and each zone's name and range beneath it
    * (the zone names, best to worst, show which way is better). Then
-   * the band's conclusion and its short published figure. Bands, labels and
+   * the band's short published figure (its conclusion is already on the
+   * score card's pill and in the pathway, so it is not repeated here). Bands, labels and
    * figures all come from the screener's `outlook` (TIDS: tids/scoring.ts).
    */
   import type { ScreenerOutlook } from '../../assessments/screening';
@@ -55,7 +56,6 @@
   </figure>
 
   <div class="verdict verdict--{band.tone}">
-    <p class="verdict__label">{band.label}</p>
     {#each band.odds as line (line)}
       <p class="verdict__odds">{line}</p>
     {/each}
@@ -178,11 +178,6 @@
     background: var(--color-amber-50);
   }
 
-  .verdict__label {
-    margin: 0 0 var(--space-2) 0;
-    font-weight: 600;
-    color: var(--color-text);
-  }
 
   .verdict__odds {
     margin: 0;

@@ -110,7 +110,7 @@ export const BAND_LABELS: Record<Band, string> = {
  */
 export const RECOVERY_ODDS: Record<Band, readonly string[]> = {
   low: ['87% likely to recover'],
-  moderate: ['Likelihood unknown'],
+  moderate: ['Recovery likelihood unknown'],
   high: ['68% likely to have minimal or no recovery'],
 };
 

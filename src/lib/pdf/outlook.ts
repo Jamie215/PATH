@@ -119,11 +119,14 @@ function drawBar(ctx: Ctx, bands: readonly OutlookBand[], active: OutlookBand, t
   moveDown(ctx, barH + 38);
 }
 
-/** Tinted box: the band's conclusion and its short published figure. */
+/**
+ * Tinted box with the band's short published figure. The band's conclusion
+ * is already on the score card and in the pathway, so it is not repeated.
+ */
 function drawVerdict(ctx: Ctx, band: OutlookBand): void {
   const size = 12;
   const lines = band.odds.flatMap((o) => wrapText(o, CONTENT_W - 32, ctx.fontBold, size));
-  const boxH = 26 + lines.length * 16 + 6;
+  const boxH = 18 + lines.length * 16;
   ensureSpace(ctx, boxH + 10);
   const top = ctx.y;
   const isNormal = band.tone === 'normal';
@@ -138,9 +141,7 @@ function drawVerdict(ctx: Ctx, band: OutlookBand): void {
   });
   ctx.page.drawRectangle({ x: MARGIN_X, y: top - boxH, width: 4, height: boxH, color: activeBorder(band.tone) });
 
-  moveDown(ctx, 17);
-  drawText(ctx, band.label, { x: MARGIN_X + 16, size: 11, bold: true });
-  moveDown(ctx, 16);
+  moveDown(ctx, 21);
   for (const line of lines) {
     drawText(ctx, line, { x: MARGIN_X + 16, size, bold: true });
     moveDown(ctx, 16);

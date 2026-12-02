@@ -68,7 +68,7 @@ test.describe('screeners', () => {
       if (def.outlook) {
         // The top answer everywhere lands in the highest band, with every subscale flagged.
         const top = def.outlook.bands[def.outlook.bands.length - 1];
-        await expect(page.locator('.verdict__label')).toHaveText(top.label);
+        await expect(page.locator('.verdict__odds')).toHaveText(top.odds[0]);
         await expect(page.locator('.sub--flag')).toHaveCount(def.outlook.subscales.length);
       }
 
@@ -118,7 +118,7 @@ test('Pain Classification, professional: manual scores → classification → PD
   await page.waitForURL('**/pain-classification/results/');
   await expect(page.locator('main')).toContainText('Mood-Dominant');
   await expect(page.locator('main')).toContainText('65.7%'); // TIDS does not change the model
-  await expect(page.locator('.verdict__label')).toHaveText('Moderate or unknown risk (more workup)');
+  await expect(page.locator('.verdict__odds')).toHaveText('Recovery likelihood unknown');
   await expect(page.locator('.sub--flag')).toHaveCount(3);
   await expectPdf(page, /Download results/);
   expect(errors).toEqual([]);
