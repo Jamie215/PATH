@@ -2,11 +2,10 @@
   /**
    * Recovery outlook headline: the total on a bar split into the screener's
    * zones, with a pin at the score and each zone's name and range beneath it
-   * (the zone names, best to worst, show which way is better). Then
-   * each zone's short published figure under its name and range, and the
-   * source. (The band's conclusion is on the score card's pill and in the
-   * pathway, so it is not repeated here.) Bands, labels and
-   * figures all come from the screener's `outlook` (TIDS: tids/scoring.ts).
+   * (the zone names, best to worst, show which way is better), then a
+   * pointer to the source study. (The band's conclusion is on the score
+   * card's pill and in the pathway, so it is not repeated here.) Bands and
+   * labels come from the screener's `outlook` (TIDS: tids/scoring.ts).
    */
   import type { ScreenerOutlook } from '../../assessments/screening';
   import { bandFor } from '../../assessments/outlook';
@@ -25,8 +24,7 @@
   const pinPct = $derived(((Math.min(maxScore, Math.max(0, total)) + 0.5) / slots) * 100);
   const summary = $derived(
     `Score ${total} of ${maxScore}, in the ${band.zone.toLowerCase()} zone ` +
-      `(${band.min} to ${band.max}): ${band.label}.` +
-      (band.odds.length ? ` In the study, ${band.odds.join('; ')}.` : ''),
+      `(${band.min} to ${band.max}): ${band.label}.`,
   );
 </script>
 
@@ -52,9 +50,6 @@
         <div class="scale__tick" class:scale__tick--active={b.key === band.key} style:flex-grow={b.max - b.min + 1}>
           <span class="scale__zone">{b.zone}</span>
           <span>{b.min === b.max ? b.min : `${b.min}–${b.max}`}</span>
-          {#each b.odds as line (line)}
-            <span class="scale__odds">{line}</span>
-          {/each}
         </div>
       {/each}
     </div>
@@ -154,12 +149,7 @@
     font-weight: 600;
   }
 
-  .scale__odds {
-    margin-top: var(--space-1);
-  }
-
-  .scale__tick--active .scale__zone,
-  .scale__tick--active .scale__odds {
+  .scale__tick--active .scale__zone {
     color: var(--color-text);
     font-weight: 600;
   }

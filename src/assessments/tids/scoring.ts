@@ -2,11 +2,10 @@
  * TIDS (Traumatic Injuries Distress Scale) scoring.
  *
  * Source: The Traumatic Injuries Distress Scale user's guide, D. M. Walton,
- * version V12132022 (CC BY-NC-SA 4.0). Cut scores and recovery figures:
- * Walton DM et al., PLoS One 2021;16(3):e0248745, Table 5.
+ * version V12132022 (CC BY-NC-SA 4.0). Validation of the cut scores:
+ * Walton DM et al., PLoS One 2021;16(3):e0248745.
  *
- * This file is the only place the TIDS cutoffs, subscales and published
- * recovery figures are written; the results views, PDFs and the Pain
+ * This file is the only place the TIDS cutoffs and subscales are written; the results views, PDFs and the Pain
  * Classification composite import them from here.
  */
 import {
@@ -101,22 +100,11 @@ export const BAND_LABELS: Record<Band, string> = {
 };
 
 /**
- * Published recovery figures, shown under each zone of the outlook bar (kept
- * short to fit the narrow 0–3 zone). Each is a positive
- * predictive value (PPV: the share of people in that band who had that
- * outcome) from Walton et al., PLoS One 2021, Table 5, interference outcome:
- *   - ≤3:  "%Interference Recovery Predicted (Rapid or Delayed)", PPV 0.87
- *   - ≥11: "Minimal or No %Interference Recovery Predicted",      PPV 0.68
- * Figures exist only at the two cut scores; the moderate band has none.
+ * Pointer to the validation study, shown under the outlook bar. The study's
+ * predictive values are not shown in the report: they describe how well the
+ * cut scores performed in that cohort, not this patient's chances.
  */
-export const RECOVERY_ODDS: Record<Band, readonly string[]> = {
-  low: ['87% recovered'],
-  moderate: [],
-  high: ['68% minimal or no recovery'],
-};
-
-/** Where `RECOVERY_ODDS` comes from, shown under the figure. */
-export const RECOVERY_ODDS_SOURCE = 'Walton et al., PLoS One 2021, Table 5';
+export const OUTLOOK_SOURCE = 'For how these cut scores were validated, see Walton et al., PLoS One 2021.';
 
 // --- Types -------------------------------------------------------------------
 

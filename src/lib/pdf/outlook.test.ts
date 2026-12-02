@@ -1,6 +1,6 @@
 /**
  * Builds the TIDS PDF report at a score in each band, so a drawing error in
- * the recovery outlook (bar, figures or pathway) fails here, not only in the
+ * the recovery outlook (bar or pathway) fails here, not only in the
  * browser tests.
  */
 import { describe, expect, it } from 'vitest';

@@ -1,6 +1,6 @@
 /**
  * TIDS (Injury Distress) — everything the app needs to run it, including the
- * recovery outlook (risk bands, published odds, subscales) its results show.
+ * recovery outlook (risk bands and subscales) its results show.
  * See `ScreenerDefinition` in ../screening.ts.
  */
 import { SCREENING_DISCLAIMER, type ScreenerDefinition, type ScreenerOutlook } from '../screening';
@@ -9,8 +9,7 @@ import {
   BAND_LABELS,
   BANDS,
   MAX_SCORE,
-  RECOVERY_ODDS,
-  RECOVERY_ODDS_SOURCE,
+  OUTLOOK_SOURCE,
   SCORING,
   SUBSCALES,
   score,
@@ -29,7 +28,6 @@ export const TIDS_OUTLOOK: ScreenerOutlook = {
       zone: 'Recovery likely',
       label: BAND_LABELS.low,
       tone: 'normal',
-      odds: RECOVERY_ODDS.low,
       checksSubscales: false,
     },
     {
@@ -39,7 +37,6 @@ export const TIDS_OUTLOOK: ScreenerOutlook = {
       zone: 'Uncertain',
       label: BAND_LABELS.moderate,
       tone: 'moderate',
-      odds: RECOVERY_ODDS.moderate,
       checksSubscales: true,
     },
     {
@@ -49,12 +46,11 @@ export const TIDS_OUTLOOK: ScreenerOutlook = {
       zone: 'Recovery unlikely',
       label: BAND_LABELS.high,
       tone: 'severe',
-      odds: RECOVERY_ODDS.high,
       checksSubscales: true,
     },
   ],
   subscales: SUBSCALES.map(({ key, label, max, cutoff, focus }) => ({ key, label, max, cutoff, focus })),
-  source: RECOVERY_ODDS_SOURCE,
+  source: OUTLOOK_SOURCE,
 };
 
 export const TIDS: ScreenerDefinition = {

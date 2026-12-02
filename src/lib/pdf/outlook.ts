@@ -83,15 +83,12 @@ export function drawOutlook(
 
 /**
  * The zoned 0–max bar, a pin at the total, and under each zone its name,
- * range and short published figure (the active zone's in bold).
+ * range (the active zone's name in bold).
  */
 function drawBar(ctx: Ctx, bands: readonly OutlookBand[], active: OutlookBand, total: number, maxScore: number): void {
   const barH = 18;
   const slotW = CONTENT_W / (maxScore + 1);
-  const oddsLines = (b: OutlookBand) =>
-    b.odds.flatMap((o) => wrapText(o, (b.max - b.min + 1) * slotW - 6, ctx.fontBold, 8.5));
-  const maxOdds = Math.max(0, ...bands.map((b) => oddsLines(b).length));
-  ensureSpace(ctx, barH + 70 + maxOdds * 11);
+  ensureSpace(ctx, barH + 70);
   const pinX = MARGIN_X + (Math.min(maxScore, Math.max(0, total)) + 0.5) * slotW;
 
   // Score label above the pin.
@@ -116,15 +113,12 @@ function drawBar(ctx: Ctx, bands: readonly OutlookBand[], active: OutlookBand, t
     centred(ctx, b.zone, x + w / 2, barTop - barH - 12, 8.5, true, on ? COLOR_TEXT : COLOR_MUTED);
     const range = b.min === b.max ? String(b.min) : `${b.min}–${b.max}`;
     centred(ctx, range, x + w / 2, barTop - barH - 23, 8.5, false, COLOR_MUTED);
-    oddsLines(b).forEach((line, k) => {
-      centred(ctx, line, x + w / 2, barTop - barH - 36 - k * 11, 8.5, on, on ? COLOR_TEXT : COLOR_MUTED);
-    });
   }
 
   // Pin: a downward triangle just above the bar.
   ctx.page.drawSvgPath('M -5 0 L 5 0 L 0 7 Z', { x: pinX, y: barTop + 8, color: COLOR_TEXT });
 
-  moveDown(ctx, barH + 38 + (maxOdds ? 4 + maxOdds * 11 : 0));
+  moveDown(ctx, barH + 38);
 }
 
 

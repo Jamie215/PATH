@@ -56,23 +56,20 @@ export interface OutlookBand {
   /** The conclusion for this band, e.g. "Recovery predicted". */
   label: string;
   tone: Tone;
-  /** Short published figure(s) shown under the zone, e.g. "87% recovered"; may be empty. */
-  odds: readonly string[];
   /** True when the decision pathway goes on to check the subscales. */
   checksSubscales: boolean;
 }
 
 /**
  * A prognostic outlook drawn as a zoned bar plus a decision pathway: which
- * band the total falls in, what is published about recovery in that band,
- * and which subscales are flagged. Used by TIDS; built from its scoring.ts.
+ * band the total falls in and which subscales are flagged. Used by TIDS; built from its scoring.ts.
  */
 export interface ScreenerOutlook {
   /** Section heading, e.g. "Recovery outlook". */
   heading: string;
   bands: readonly OutlookBand[];
   subscales: readonly OutlookSubscale[];
-  /** Short citation for the figures, shown under them. */
+  /** One-line pointer to the source study, shown under the bar. */
   source: string;
 }
 
@@ -148,7 +145,7 @@ export interface ScreenerDefinition {
    * value is stored as `bothersome_area` and woven into the item wording.
    */
   /**
-   * A recovery outlook (risk bands, published odds and subscales) shown under
+   * A recovery outlook (risk bands and subscales) shown under
    * the score and in the PDF (TIDS). Its result carries `subscales`.
    */
   outlook?: ScreenerOutlook;

@@ -68,7 +68,7 @@ test.describe('screeners', () => {
       if (def.outlook) {
         // The top answer everywhere lands in the highest band, with every subscale flagged.
         const top = def.outlook.bands[def.outlook.bands.length - 1];
-        await expect(page.locator('.scale__tick--active .scale__odds')).toHaveText(top.odds[0]);
+        await expect(page.locator('.scale__tick--active .scale__zone')).toHaveText(top.zone);
         await expect(page.locator('.sub--flag')).toHaveCount(def.outlook.subscales.length);
       }
 
