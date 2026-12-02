@@ -82,29 +82,15 @@ export function drawOutlook(
   if (subscores) drawPathway(ctx, outlook, state, total, maxScore);
 }
 
-/**
- * The zoned 0–max bar: a direction caption above it (lower = better), a pin
- * at the total, and each zone's name and range beneath it.
- */
+/** The zoned 0–max bar, a pin at the total, and each zone's name and range beneath it. */
 function drawBar(ctx: Ctx, bands: readonly OutlookBand[], active: OutlookBand, total: number, maxScore: number): void {
   const barH = 18;
-  ensureSpace(ctx, barH + 90);
+  ensureSpace(ctx, barH + 70);
   const slotW = CONTENT_W / (maxScore + 1);
   const pinX = MARGIN_X + (Math.min(maxScore, Math.max(0, total)) + 0.5) * slotW;
 
-  // Direction caption: which end of the scale is the better outlook.
-  // (Standard PDF fonts have no arrow glyphs, so the arrows are drawn.)
-  moveDown(ctx, 4);
-  ctx.page.drawSvgPath('M 0 0 L 5 -3 L 5 3 Z', { x: MARGIN_X, y: ctx.y + 3, color: COLOR_MUTED });
-  drawText(ctx, 'Lower score: better outlook', { x: MARGIN_X + 8, size: 8.5, color: COLOR_MUTED });
-  const right = MARGIN_X + CONTENT_W;
-  const rightText = 'Higher score: poorer outlook';
-  const rw = ctx.font.widthOfTextAtSize(rightText, 8.5);
-  drawText(ctx, rightText, { x: right - 8 - rw, size: 8.5, color: COLOR_MUTED });
-  ctx.page.drawSvgPath('M 0 0 L -5 -3 L -5 3 Z', { x: right, y: ctx.y + 3, color: COLOR_MUTED });
-
   // Score label above the pin.
-  moveDown(ctx, 18);
+  moveDown(ctx, 14);
   centred(ctx, String(total), pinX, ctx.y, 12, true, COLOR_TEXT);
   moveDown(ctx, 12);
 

@@ -1,8 +1,8 @@
 <script lang="ts">
   /**
    * Recovery outlook headline: the total on a bar split into the screener's
-   * zones (lower score = better outlook, shown by a caption above the bar),
-   * with a pin at the score and each zone's name and range beneath it. Then
+   * zones, with a pin at the score and each zone's name and range beneath it
+   * (the zone names, best to worst, show which way is better). Then
    * the band's conclusion and its short published figure. Bands, labels and
    * figures all come from the screener's `outlook` (TIDS: tids/scoring.ts).
    */
@@ -29,10 +29,6 @@
 
 <div class="outlook">
   <figure class="scale" aria-label={summary}>
-    <div class="scale__direction" aria-hidden="true">
-      <span>← Lower score: better outlook</span>
-      <span>Higher score: poorer outlook →</span>
-    </div>
     <div class="scale__pin-row" aria-hidden="true">
       <span class="scale__pin" style:left="{pinPct}%">
         <span class="scale__pin-label">{total}</span>
@@ -76,14 +72,6 @@
 
   .scale {
     margin: 0;
-  }
-
-  .scale__direction {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--space-3);
-    font-size: 0.8rem;
-    color: var(--color-text-muted);
   }
 
   .scale__pin-row {
@@ -210,7 +198,6 @@
   }
 
   @media (max-width: 480px) {
-    .scale__direction,
     .scale__tick {
       font-size: 0.7rem;
     }
