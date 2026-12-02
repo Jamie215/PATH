@@ -1,16 +1,17 @@
 <script lang="ts">
   /**
-   * Results view for a single-total screener (PHQ-4, Brief S-LANSS, FreBAQ).
+   * Results view for a single-total screener (PHQ-4, Brief S-LANSS, FreBAQ, TIDS).
    *
    * Reads the scored result from sessionStorage and shows the patient name
    * field, the score card (coloured by the screener's band), the optional
-   * "most bothersome area", and comments. Cutoffs, bands and report copy all
+   * "most bothersome area", the recovery outlook (TIDS), and comments. Cutoffs, bands and report copy all
    * come from the screener's definition — nothing clinical is defined here.
    */
   import { onMount, untrack } from 'svelte';
   import AssessmentDate from '../AssessmentDate.svelte';
   import ResultsHeader from './ResultsHeader.svelte';
   import ResultsActions from './ResultsActions.svelte';
+  import OutlookSection from './OutlookSection.svelte';
   import { get as storeGet, keys } from '../../lib/storage';
   import { assessmentUrl } from '../../lib/routes';
   import { PatientNameField, PdfDownload } from '../../lib/results.svelte';
@@ -84,6 +85,15 @@
         </div>
       </div>
     </section>
+
+    {#if spec.outlook}
+      <OutlookSection
+        outlook={spec.outlook}
+        total={result.total_score}
+        maxScore={spec.scoring.maxScore}
+        subscores={result.subscales ?? null}
+      />
+    {/if}
 
     <section aria-labelledby="comments-heading">
       <h2 id="comments-heading" class="section-heading">Other comments</h2>

@@ -20,6 +20,7 @@ function token(name: string): [number, number, number] {
 const PAIRS: [keyof typeof kit, string][] = [
   ['COLOR_PRIMARY', '--color-primary'],
   ['COLOR_PRIMARY_TINT', '--color-primary-tint'],
+  ['COLOR_PRIMARY_TINT_SOFT', '--color-primary-tint-soft'],
   ['COLOR_TEXT', '--color-text'],
   ['COLOR_MUTED', '--color-text-muted'],
   ['COLOR_BORDER', '--color-border'],
@@ -28,6 +29,8 @@ const PAIRS: [keyof typeof kit, string][] = [
   ['COLOR_AMBER_BG', '--color-amber-50'],
   ['COLOR_AMBER_PILL_BG', '--color-amber-200'],
   ['COLOR_AMBER_PILL_TEXT', '--color-amber-900'],
+  ['COLOR_AMBER_400', '--color-amber-400'],
+  ['COLOR_AMBER_500', '--color-amber-500'],
   ['COLOR_SUCCESS', '--color-success'],
   ['COLOR_DANGER', '--color-danger'],
   ['COLOR_WARNING', '--color-warning'],
