@@ -56,7 +56,7 @@ export interface OutlookBand {
   /** The conclusion for this band, e.g. "Recovery predicted". */
   label: string;
   tone: Tone;
-  /** Short published figure(s) for this band, e.g. "87% likely to recover". */
+  /** Short published figure(s) shown under the zone, e.g. "87% recovered"; may be empty. */
   odds: readonly string[];
   /** True when the decision pathway goes on to check the subscales. */
   checksSubscales: boolean;

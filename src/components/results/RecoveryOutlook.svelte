@@ -3,8 +3,9 @@
    * Recovery outlook headline: the total on a bar split into the screener's
    * zones, with a pin at the score and each zone's name and range beneath it
    * (the zone names, best to worst, show which way is better). Then
-   * the band's short published figure (its conclusion is already on the
-   * score card's pill and in the pathway, so it is not repeated here). Bands, labels and
+   * each zone's short published figure under its name and range, and the
+   * source. (The band's conclusion is on the score card's pill and in the
+   * pathway, so it is not repeated here.) Bands, labels and
    * figures all come from the screener's `outlook` (TIDS: tids/scoring.ts).
    */
   import type { ScreenerOutlook } from '../../assessments/screening';
@@ -24,7 +25,8 @@
   const pinPct = $derived(((Math.min(maxScore, Math.max(0, total)) + 0.5) / slots) * 100);
   const summary = $derived(
     `Score ${total} of ${maxScore}, in the ${band.zone.toLowerCase()} zone ` +
-      `(${band.min} to ${band.max}): ${band.label}.`,
+      `(${band.min} to ${band.max}): ${band.label}.` +
+      (band.odds.length ? ` In the study, ${band.odds.join('; ')}.` : ''),
   );
 </script>
 
@@ -50,16 +52,14 @@
         <div class="scale__tick" class:scale__tick--active={b.key === band.key} style:flex-grow={b.max - b.min + 1}>
           <span class="scale__zone">{b.zone}</span>
           <span>{b.min === b.max ? b.min : `${b.min}–${b.max}`}</span>
+          {#each b.odds as line (line)}
+            <span class="scale__odds">{line}</span>
+          {/each}
         </div>
       {/each}
     </div>
   </figure>
 
-  <div class="verdict verdict--{band.tone}">
-    {#each band.odds as line (line)}
-      <p class="verdict__odds">{line}</p>
-    {/each}
-  </div>
   <p class="outlook__source">{outlook.source}</p>
 </div>
 
@@ -154,37 +154,16 @@
     font-weight: 600;
   }
 
-  .scale__tick--active .scale__zone {
+  .scale__odds {
+    margin-top: var(--space-1);
+  }
+
+  .scale__tick--active .scale__zone,
+  .scale__tick--active .scale__odds {
     color: var(--color-text);
-  }
-
-  .verdict {
-    padding: var(--space-4);
-    border: 1px solid var(--color-border);
-    border-left-width: 4px;
-    border-radius: var(--radius-md);
-    background: var(--color-bg-alt);
-  }
-
-  .verdict--normal {
-    border-left-color: var(--color-primary);
-  }
-  .verdict--moderate {
-    border-left-color: var(--color-amber-400);
-    background: var(--color-amber-50);
-  }
-  .verdict--severe {
-    border-left-color: var(--color-amber-700);
-    background: var(--color-amber-50);
-  }
-
-
-  .verdict__odds {
-    margin: 0;
-    font-size: 1.1rem;
     font-weight: 600;
-    color: var(--color-text);
   }
+
 
   .outlook__source {
     margin: 0;
@@ -195,6 +174,16 @@
   @media (max-width: 480px) {
     .scale__tick {
       font-size: 0.7rem;
+    }
+    /* The end zones can be narrower than their labels on a phone: anchor
+       them to the bar's edges so the text runs inwards instead of off-screen. */
+    .scale__tick:first-child {
+      align-items: flex-start;
+      text-align: left;
+    }
+    .scale__tick:last-child {
+      align-items: flex-end;
+      text-align: right;
     }
   }
 </style>

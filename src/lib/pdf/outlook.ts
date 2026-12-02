@@ -70,7 +70,6 @@ export function drawOutlook(
 
   drawSectionHeading(ctx, opts.heading ?? outlook.heading);
   drawBar(ctx, outlook.bands, state.band, total, maxScore);
-  drawVerdict(ctx, state.band);
 
   for (const line of wrapText(outlook.source, CONTENT_W, ctx.font, 8.5)) {
     ensureSpace(ctx, 12);
@@ -82,11 +81,17 @@ export function drawOutlook(
   if (subscores) drawPathway(ctx, outlook, state, total, maxScore);
 }
 
-/** The zoned 0–max bar, a pin at the total, and each zone's name and range beneath it. */
+/**
+ * The zoned 0–max bar, a pin at the total, and under each zone its name,
+ * range and short published figure (the active zone's in bold).
+ */
 function drawBar(ctx: Ctx, bands: readonly OutlookBand[], active: OutlookBand, total: number, maxScore: number): void {
   const barH = 18;
-  ensureSpace(ctx, barH + 70);
   const slotW = CONTENT_W / (maxScore + 1);
+  const oddsLines = (b: OutlookBand) =>
+    b.odds.flatMap((o) => wrapText(o, (b.max - b.min + 1) * slotW - 6, ctx.fontBold, 8.5));
+  const maxOdds = Math.max(0, ...bands.map((b) => oddsLines(b).length));
+  ensureSpace(ctx, barH + 70 + maxOdds * 11);
   const pinX = MARGIN_X + (Math.min(maxScore, Math.max(0, total)) + 0.5) * slotW;
 
   // Score label above the pin.
@@ -111,43 +116,17 @@ function drawBar(ctx: Ctx, bands: readonly OutlookBand[], active: OutlookBand, t
     centred(ctx, b.zone, x + w / 2, barTop - barH - 12, 8.5, true, on ? COLOR_TEXT : COLOR_MUTED);
     const range = b.min === b.max ? String(b.min) : `${b.min}–${b.max}`;
     centred(ctx, range, x + w / 2, barTop - barH - 23, 8.5, false, COLOR_MUTED);
+    oddsLines(b).forEach((line, k) => {
+      centred(ctx, line, x + w / 2, barTop - barH - 36 - k * 11, 8.5, on, on ? COLOR_TEXT : COLOR_MUTED);
+    });
   }
 
   // Pin: a downward triangle just above the bar.
   ctx.page.drawSvgPath('M -5 0 L 5 0 L 0 7 Z', { x: pinX, y: barTop + 8, color: COLOR_TEXT });
 
-  moveDown(ctx, barH + 38);
+  moveDown(ctx, barH + 38 + (maxOdds ? 4 + maxOdds * 11 : 0));
 }
 
-/**
- * Tinted box with the band's short published figure. The band's conclusion
- * is already on the score card and in the pathway, so it is not repeated.
- */
-function drawVerdict(ctx: Ctx, band: OutlookBand): void {
-  const size = 12;
-  const lines = band.odds.flatMap((o) => wrapText(o, CONTENT_W - 32, ctx.fontBold, size));
-  const boxH = 18 + lines.length * 16;
-  ensureSpace(ctx, boxH + 10);
-  const top = ctx.y;
-  const isNormal = band.tone === 'normal';
-  ctx.page.drawRectangle({
-    x: MARGIN_X,
-    y: top - boxH,
-    width: CONTENT_W,
-    height: boxH,
-    color: isNormal ? COLOR_TINT : COLOR_AMBER_BG,
-    borderColor: COLOR_BORDER,
-    borderWidth: 0.5,
-  });
-  ctx.page.drawRectangle({ x: MARGIN_X, y: top - boxH, width: 4, height: boxH, color: activeBorder(band.tone) });
-
-  moveDown(ctx, 21);
-  for (const line of lines) {
-    drawText(ctx, line, { x: MARGIN_X + 16, size, bold: true });
-    moveDown(ctx, 16);
-  }
-  ctx.y = top - boxH - 16;
-}
 
 function drawStepLabel(ctx: Ctx, label: string, y: number): void {
   ctx.page.drawText(label.toUpperCase(), { x: MARGIN_X, y, size: 8, font: ctx.fontBold, color: COLOR_MUTED });

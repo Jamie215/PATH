@@ -101,7 +101,8 @@ export const BAND_LABELS: Record<Band, string> = {
 };
 
 /**
- * Published recovery figures, one short line per band. Each is a positive
+ * Published recovery figures, shown under each zone of the outlook bar (kept
+ * short to fit the narrow 0–3 zone). Each is a positive
  * predictive value (PPV: the share of people in that band who had that
  * outcome) from Walton et al., PLoS One 2021, Table 5, interference outcome:
  *   - ≤3:  "%Interference Recovery Predicted (Rapid or Delayed)", PPV 0.87
@@ -109,9 +110,9 @@ export const BAND_LABELS: Record<Band, string> = {
  * Figures exist only at the two cut scores; the moderate band has none.
  */
 export const RECOVERY_ODDS: Record<Band, readonly string[]> = {
-  low: ['87% likely to recover'],
-  moderate: ['Recovery likelihood unknown'],
-  high: ['68% likely to have minimal or no recovery'],
+  low: ['87% recovered'],
+  moderate: [],
+  high: ['68% minimal or no recovery'],
 };
 
 /** Where `RECOVERY_ODDS` comes from, shown under the figure. */
