@@ -2,7 +2,7 @@
   /**
    * Patient assessment flow for the acute pain-classification pathway.
    *
-   * A one-test-per-page walk-through: each of the four tests is shown as its
+   * A one-test-per-page walk-through: each of the tests is shown as its
    * normal survey, a Next button advances to the next test, and Previous test
    * returns to the prior one with answers pre-filled so they can be edited.
    * A "Download all tests" button (top right) compiles the tests into a single
@@ -29,7 +29,7 @@
   // instead of walking on to the next test.
   let editingSingle = $state(false);
   // Completion fraction (0–1) of the current test, bound from the survey so the
-  // page can render overall progress across all four tests.
+  // page can render overall progress across all the tests.
   let surveyProgress = $state(0);
   const sheets = new PdfDownload();
 

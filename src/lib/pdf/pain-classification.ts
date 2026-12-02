@@ -30,6 +30,9 @@ import {
   type Ctx,
 } from './report-kit';
 import { rgb } from 'pdf-lib';
+import { drawOutlook } from './outlook';
+import { TIDS } from '../../assessments/tids/definition';
+import { fromSubscales, type Subscores } from '../../assessments/tids/scoring';
 
 export interface PDFProb {
   category: string;
@@ -47,6 +50,8 @@ export interface PDFInput {
   /** Probabilities, expected already sorted high → low. */
   probs: PDFProb[];
   rows: PDFInputRow[];
+  /** TIDS subscales, for the recovery outlook (null if absent). */
+  tids: { subscores: Subscores } | null;
   patientName: string;
 }
 
@@ -63,12 +68,24 @@ export async function generatePainClassificationReport(input: PDFInput): Promise
   });
   drawHeadline(ctx, input);
   drawProbabilities(ctx, input.probs, input.classification);
+  if (input.tids && TIDS.outlook) {
+    const total = fromSubscales(input.tids.subscores);
+    drawOutlook(ctx, {
+      outlook: TIDS.outlook,
+      total,
+      maxScore: TIDS.scoring.maxScore,
+      subscores: input.tids.subscores,
+      heading: `Recovery outlook (Injury Distress, TIDS ${total}/${TIDS.scoring.maxScore})`,
+    });
+  }
   drawInputs(ctx, input.rows);
   drawNote(
     ctx,
     'This composite classifies the acute pain presentation from five standardised sub-scores ' +
       '(Symptom Index Somatic and Central, Sensory Profile, Body Awareness, and Anxiety & Depression) using a multinomial model. ' +
-      'Probabilities sum to 100% across the four categories. This is a screening result, not a ' +
+      'Probabilities sum to 100% across the four categories. The recovery outlook comes from the ' +
+      'Injury Distress (TIDS) total and subscales; it is reported alongside the classification and ' +
+      'is not used to calculate it. This is a screening result, not a ' +
       'diagnosis, and should be interpreted alongside clinical judgement.',
     { rule: true },
   );

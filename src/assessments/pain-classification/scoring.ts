@@ -10,7 +10,9 @@
  *      out of range.
  *   2. Five Z-scores feed four category linear discriminants (the multinomial
  *      logistic coefficients from the workbook). TIDS and Brief PCS appear in
- *      the workbook but are not used by the model, so they are omitted.
+ *      the workbook but are not used by the model, so they are omitted. (TIDS
+ *      is still collected as a child and shown beside the classification as a
+ *      recovery outlook; it never changes these probabilities.)
  *   3. A softmax over the four discriminants gives posterior probabilities;
  *      the highest-scoring category is the predicted class.
  *

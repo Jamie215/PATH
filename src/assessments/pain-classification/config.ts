@@ -2,8 +2,9 @@
  * Configuration for the Pain Classification composite assessment.
  *
  * Pain Classification is a *parent* assessment: it collects the results of
- * four child assessments (MSI, BriefSLANSS, FreBAQ, PHQ-4) and combines them
- * into a single classification.
+ * five child assessments (MSI, BriefSLANSS, FreBAQ, PHQ-4, TIDS). The first
+ * four are combined into a single classification; TIDS is reported beside it
+ * as a recovery outlook (the classification model does not use it).
  *
  * The user reaches this from the hub, answers two intake questions
  * (pain type + role), and — for the acute pathway — lands on a collection
@@ -30,6 +31,8 @@ import type { ScreenerDefinition } from '../screening';
 import { BRIEFSLANSS } from '../briefslanss/definition';
 import { FREBAQ } from '../frebaq/definition';
 import { PHQ4 } from '../phq4/definition';
+import { TIDS } from '../tids/definition';
+import { SUBSCALES as TIDS_SUBSCALES } from '../tids/scoring';
 import { AREA_HINT } from '../frebaq/questions';
 
 export type PainType = 'acute' | 'chronic';
@@ -62,7 +65,7 @@ export interface ChildAssessment extends ChildMeta {
    * If set, this child has a printable/fillable OMR answer sheet, and can be
    * satisfied by uploading it (filled PDF, scan, or photo). The reader decodes
    * the sheet against this template; the user then confirms via the child's own
-   * survey before it feeds the composite. All four acute children have a sheet.
+   * survey before it feeds the composite. Every acute child has a sheet.
    */
   omrTemplate?: OmrTemplate;
   /**
@@ -136,6 +139,24 @@ export const ACUTE_CHILDREN: ChildAssessment[] = [
     },
   }),
   screenerChild(PHQ4),
+  {
+    // Entered as its three subscales so the decision pathway can show which
+    // one drives the risk; the total is their sum (tids/scoring.ts).
+    ...meta(TIDS.slug),
+    manualFields: TIDS_SUBSCALES.map((s) => ({ key: s.key, label: s.label, min: 0, max: s.max })),
+    fromResult: (r) => {
+      const sub = (r as { subscales?: Record<string, unknown> } | null)?.subscales;
+      if (!sub) return null;
+      const values: Record<string, number> = {};
+      for (const s of TIDS_SUBSCALES) {
+        const v = num(sub[s.key]);
+        if (v === null) return null;
+        values[s.key] = v;
+      }
+      return values;
+    },
+    omrTemplate: TIDS.omrTemplate,
+  },
 ];
 
 /** sessionStorage keys owned by the parent (sans the `path:` prefix). */

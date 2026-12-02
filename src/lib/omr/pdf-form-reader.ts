@@ -241,7 +241,7 @@ function pageIndexOf(doc: PDFDocument, template: OmrTemplate, prefix: string): n
  * contains, against the supplied `templates` (the candidate child assessments).
  *
  * Handles three shapes with one entry point, so a professional can upload
- * whatever a patient sends: the combined "all tests" document (all four, via
+ * whatever a patient sends: the combined "all tests" document (every test, via
  * the stamped manifest), a combined document holding any subset, or even a lone
  * single-assessment sheet. Blank sheets are silently dropped, so only the
  * assessments that were actually filled come back — the rest stay open for

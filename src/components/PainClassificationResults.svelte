@@ -5,7 +5,8 @@
    * Gathers each child's resolved values, runs the composite scorer (the
    * acute "more stable model" — Z-standardisation → four category linear
    * discriminants → softmax), and shows the predicted category with the full
-   * probability distribution.
+   * probability distribution. Beside it, the TIDS recovery outlook (zoned
+   * score bar and decision pathway); TIDS does not feed the classification.
    *
    * Guards: if any child is missing data, redirects back to the collection page.
    */
@@ -15,11 +16,14 @@
   import ResultsActions from './results/ResultsActions.svelte';
   import SomaticBarChart from './SomaticBarChart.svelte';
   import SymptomRadarChart from './SymptomRadarChart.svelte';
+  import OutlookSection from './results/OutlookSection.svelte';
   import { get as storeGet, keys } from '../lib/storage';
   import { PAIN_CLASSIFICATION } from '../lib/routes';
   import { PatientNameField, PdfDownload } from '../lib/results.svelte';
   import { ACUTE_CHILDREN, KEYS, loadChildInputs, type Role } from '../assessments/pain-classification/config';
   import type { MSIResult } from '../assessments/msi/scoring';
+  import { TIDS } from '../assessments/tids/definition';
+  import { fromSubscales, type Subscores } from '../assessments/tids/scoring';
   import {
     scoreAcute,
     CATEGORIES,
@@ -41,6 +45,10 @@
   let msiSomatic = $state<number | null>(null);
   let msiNonsomatic = $state<number | null>(null);
   let msiRadar = $state<{ labels: string[]; values: number[] } | null>(null);
+
+  // TIDS subscales (a required child), and their sum for the outlook bar.
+  let tidsSubscores = $state<Subscores | null>(null);
+  const tidsTotal = $derived(tidsSubscores ? fromSubscales(tidsSubscores) : null);
 
   const name = new PatientNameField(KEYS.patientName);
   const pdf = new PdfDownload();
@@ -84,6 +92,9 @@
       msiRadar = { labels: msiResult.labels, values: msiResult.vals };
     }
 
+    const t = inputs[TIDS.slug];
+    if (t) tidsSubscores = { pain: t.pain, affect: t.affect, intrusion: t.intrusion };
+
     const r = scoreAcute(inputs);
     result = r;
     probs = CATEGORIES.map((c) => ({ category: c, prob: r.probabilities[c] })).sort(
@@ -111,6 +122,7 @@
         classification: r.classification,
         probs: probs.map((p) => ({ category: p.category, prob: p.prob })),
         rows,
+        tids: tidsSubscores ? { subscores: tidsSubscores } : null,
         patientName: name.value,
       });
       return { bytes, filename: buildFilename(name.value) };
@@ -150,6 +162,18 @@
         </li>
       {/each}
     </ul>
+
+    {#if tidsSubscores && tidsTotal !== null && TIDS.outlook}
+      <div class="results__outlook">
+        <OutlookSection
+          outlook={TIDS.outlook}
+          total={tidsTotal}
+          maxScore={TIDS.scoring.maxScore}
+          subscores={tidsSubscores}
+          heading="Recovery outlook (Injury Distress, TIDS {tidsTotal}/{TIDS.scoring.maxScore})"
+        />
+      </div>
+    {/if}
 
     {#if msiSomatic !== null && msiNonsomatic !== null}
       <h2 class="results__subhead">Symptom Index charts</h2>
@@ -378,5 +402,9 @@
 
   .results__name {
     margin-bottom: var(--space-5);
+  }
+
+  .results__outlook {
+    margin: 0 0 var(--space-7) 0;
   }
 </style>

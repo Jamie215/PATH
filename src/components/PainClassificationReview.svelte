@@ -9,7 +9,7 @@
    * back to edit their responses.
    *
    * Guards: no role → back to intake; any test still incomplete → back to the
-   * collection page (this view is only meaningful once all four are done).
+   * collection page (this view is only meaningful once every test is done).
    */
   import { onMount } from 'svelte';
   import { PdfDownload } from '../lib/results.svelte';

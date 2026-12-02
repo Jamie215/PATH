@@ -65,6 +65,12 @@ test.describe('screeners', () => {
       await page.waitForURL(`**/${def.slug}/results/`);
       await expect(page.locator('.score-card__value')).toHaveText(String(def.scoring.maxScore));
       if (def.areaField) await expect(page.locator('.area-body')).toHaveText('right knee');
+      if (def.outlook) {
+        // The top answer everywhere lands in the highest band, with every subscale flagged.
+        const top = def.outlook.bands[def.outlook.bands.length - 1];
+        await expect(page.locator('.verdict__label')).toHaveText(top.label);
+        await expect(page.locator('.sub--flag')).toHaveCount(def.outlook.subscales.length);
+      }
 
       expect(await expectPdf(page, /Download results/)).toMatch(new RegExp(`^${def.report.filenamePrefix}`));
       expect(errors).toEqual([]);
@@ -100,17 +106,20 @@ test('Pain Classification, professional: manual scores → classification → PD
   const errors = watchErrors(page);
   await startPainClassification(page, /healthcare professional/);
 
-  // The workbook's worked example: MSI 20/10, S-LANSS 4, FreBAQ 0, PHQ-4 7.
+  // The workbook's worked example: MSI 20/10, S-LANSS 4, FreBAQ 0, PHQ-4 7;
+  // then TIDS subscales Pain 3, Affect 4, Intrusion 1 (total 8, moderate band).
   const scores = page.locator('input[type=number]');
-  await expect(scores).toHaveCount(5);
-  for (const [i, v] of [20, 10, 4, 0, 7].entries()) {
+  await expect(scores).toHaveCount(8);
+  for (const [i, v] of [20, 10, 4, 0, 7, 3, 4, 1].entries()) {
     await scores.nth(i).fill(String(v));
     await scores.nth(i).blur();
   }
   await page.getByRole('button', { name: /See results/ }).click();
   await page.waitForURL('**/pain-classification/results/');
   await expect(page.locator('main')).toContainText('Mood-Dominant');
-  await expect(page.locator('main')).toContainText('65.7%');
+  await expect(page.locator('main')).toContainText('65.7%'); // TIDS does not change the model
+  await expect(page.locator('.verdict__label')).toHaveText('Moderate or unknown risk (more workup)');
+  await expect(page.locator('.sub--flag')).toHaveCount(3);
   await expectPdf(page, /Download results/);
   expect(errors).toEqual([]);
 });
@@ -123,18 +132,18 @@ test('Pain Classification: a partly filled test never reaches the results page',
   await page.waitForURL('**/pain-classification/acute/');
 });
 
-test('Pain Classification, patient: four tests → score-free review → answers PDF', async ({ page }) => {
+test('Pain Classification, patient: five tests → score-free review → answers PDF', async ({ page }) => {
   const errors = watchErrors(page);
   await startPainClassification(page, /patient/);
 
-  for (let step = 1; step <= 4; step++) {
+  for (let step = 1; step <= 5; step++) {
     await expect(page.locator('.flow__title')).toContainText(`${step}.`);
     if (await page.locator('.area__input').count()) {
       await page.locator('.area__input').fill('neck');
       await page.getByRole('button', { name: 'Confirm' }).click();
     }
     await answerAll(page, 1);
-    await page.getByRole('button', { name: step < 4 ? /Next test/ : /Finish & review/ }).click();
+    await page.getByRole('button', { name: step < 5 ? /Next test/ : /Finish & review/ }).click();
   }
 
   await page.waitForURL('**/pain-classification/review/');
