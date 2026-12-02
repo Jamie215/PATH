@@ -30,6 +30,50 @@ export interface ScreenerResult {
   total_score: number;
   interpretation: string;
   comments: string;
+  /** Subscale scores by key, for screeners with an `outlook` (TIDS). */
+  subscales?: Record<string, number>;
+}
+
+/** One subscale of a screener's outlook, e.g. TIDS "Uncontrolled Pain". */
+export interface OutlookSubscale {
+  key: string;
+  label: string;
+  max: number;
+  /** A score at or above this is flagged. */
+  cutoff: number;
+  /** What a flagged subscale suggests, e.g. the treatment focus. */
+  focus: string;
+}
+
+/** One band of the total on the outlook bar, lowest first. */
+export interface OutlookBand {
+  key: string;
+  /** Inclusive score range. */
+  min: number;
+  max: number;
+  /** Short zone name on the bar, e.g. "Low risk". */
+  zone: string;
+  /** The conclusion for this band, e.g. "Recovery predicted". */
+  label: string;
+  tone: Tone;
+  /** Plain-language published figures for this band (may be one caveat). */
+  odds: readonly string[];
+  /** True when the decision pathway goes on to check the subscales. */
+  checksSubscales: boolean;
+}
+
+/**
+ * A prognostic outlook drawn as a zoned bar plus a decision pathway: which
+ * band the total falls in, what is published about recovery in that band,
+ * and which subscales are flagged. Used by TIDS; built from its scoring.ts.
+ */
+export interface ScreenerOutlook {
+  /** Section heading, e.g. "Recovery outlook". */
+  heading: string;
+  bands: readonly OutlookBand[];
+  subscales: readonly OutlookSubscale[];
+  /** Where the published figures come from (shown under the outlook). */
+  source: string;
 }
 
 export interface ScreenerScoring {
@@ -103,6 +147,11 @@ export interface ScreenerDefinition {
    * A free-text "most bothersome area" asked before the items (FreBAQ). Its
    * value is stored as `bothersome_area` and woven into the item wording.
    */
+  /**
+   * A recovery outlook (risk bands, published odds and subscales) shown under
+   * the score and in the PDF (TIDS). Its result carries `subscales`.
+   */
+  outlook?: ScreenerOutlook;
   areaField?: {
     label: string;
     placeholder: string;

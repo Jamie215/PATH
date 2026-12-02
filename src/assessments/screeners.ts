@@ -8,8 +8,9 @@ import type { ScreenerDefinition } from './screening';
 import { BRIEFSLANSS } from './briefslanss/definition';
 import { FREBAQ } from './frebaq/definition';
 import { PHQ4 } from './phq4/definition';
+import { TIDS } from './tids/definition';
 
-export const SCREENERS: readonly ScreenerDefinition[] = [BRIEFSLANSS, FREBAQ, PHQ4];
+export const SCREENERS: readonly ScreenerDefinition[] = [BRIEFSLANSS, FREBAQ, PHQ4, TIDS];
 
 /** The screener for `slug`, or undefined if it isn't one (e.g. `msi`). */
 export function findScreener(slug: string): ScreenerDefinition | undefined {
