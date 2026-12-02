@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ACUTE_CHILDREN, KEYS, hasAllFields, loadChildInputs } from './config';
+import { ACUTE_CHILDREN, KEYS, fieldError, hasAllFields, loadChildInputs } from './config';
 import { set as storeSet } from '../../lib/storage';
 import { fakeSessionStorage } from '../../lib/__fixtures__/session-storage';
 
@@ -29,12 +29,34 @@ describe('TIDS child', () => {
   });
 });
 
+describe('fieldError', () => {
+  const field = { key: 'pain', label: 'Uncontrolled Pain', min: 0, max: 8 };
+
+  it('accepts whole numbers from min to max, and an empty field', () => {
+    for (const v of [0, 4, 8, undefined, Number.NaN]) expect(fieldError(field, v)).toBeNull();
+  });
+
+  it('rejects scores outside the range', () => {
+    expect(fieldError(field, 9)).toBe('Enter a score from 0 to 8.');
+    expect(fieldError(field, -1)).toBe('Enter a score from 0 to 8.');
+  });
+
+  it('rejects decimals, or values off a custom step', () => {
+    expect(fieldError(field, 2.5)).toBe('Enter a whole number.');
+    expect(fieldError({ ...field, step: 0.5 }, 2.5)).toBeNull();
+    expect(fieldError({ ...field, step: 0.5 }, 2.25)).toBe('Enter a multiple of 0.5.');
+  });
+});
+
 describe('hasAllFields', () => {
   it('needs a finite number for every manual field', () => {
     expect(hasAllFields(msi, { somatic: 20, nonsomatic: 10 })).toBe(true);
     expect(hasAllFields(msi, { somatic: 20 })).toBe(false);
     expect(hasAllFields(msi, { somatic: 20, nonsomatic: Number.NaN })).toBe(false);
     expect(hasAllFields(msi, null)).toBe(false);
+    // In range only: MSI somatic is 0–60.
+    expect(hasAllFields(msi, { somatic: 61, nonsomatic: 10 })).toBe(false);
+    expect(hasAllFields(msi, { somatic: 20.5, nonsomatic: 10 })).toBe(false);
   });
 
   it('counts 0 as a value, not as missing', () => {
@@ -64,6 +86,11 @@ describe('loadChildInputs', () => {
   it('requires TIDS, even though the classification model does not use it', () => {
     const { tids: _omit, ...rest } = COMPLETE;
     save(rest);
+    expect(loadChildInputs()).toBeNull();
+  });
+
+  it('returns null when a stored score is out of range', () => {
+    save({ ...COMPLETE, tids: { pain: 9, affect: 4, intrusion: 1 } });
     expect(loadChildInputs()).toBeNull();
   });
 

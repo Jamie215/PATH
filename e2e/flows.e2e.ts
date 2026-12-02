@@ -137,6 +137,27 @@ test('Pain Classification: a partly filled test never reaches the results page',
   await page.waitForURL('**/pain-classification/acute/');
 });
 
+test('Pain Classification: an out-of-range score is flagged and blocks the results', async ({ page }) => {
+  await startPainClassification(page, /healthcare professional/);
+  const scores = page.locator('input[type=number]');
+  // Every score in range, except TIDS Uncontrolled Pain (0–8) entered as 9.
+  for (const [i, v] of [20, 10, 4, 0, 7, 9, 4, 1].entries()) {
+    await scores.nth(i).fill(String(v));
+    await scores.nth(i).blur();
+  }
+  const pain = scores.nth(5);
+  await expect(pain).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.getByRole('alert').filter({ hasText: 'Enter a score from 0 to 8.' })).toBeVisible();
+  await page.goto('/pain-classification/results/');
+  await page.waitForURL('**/pain-classification/acute/');
+
+  // Correcting it clears the message.
+  await scores.nth(5).fill('3');
+  await scores.nth(5).blur();
+  await expect(scores.nth(5)).toHaveAttribute('aria-invalid', 'false');
+  await expect(page.getByText('Enter a score from 0 to 8.')).toHaveCount(0);
+});
+
 test('Pain Classification, patient: five tests → score-free review → answers PDF', async ({ page }) => {
   const errors = watchErrors(page);
   await startPainClassification(page, /patient/);

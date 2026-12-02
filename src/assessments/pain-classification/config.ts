@@ -45,7 +45,24 @@ export interface ManualField {
   label: string;
   min: number;
   max: number;
+  /** Allowed increment from `min`; whole numbers (1) when unset. */
   step?: number;
+}
+
+/**
+ * Why a typed value is not accepted for a field (outside its range, or not a
+ * whole number / multiple of its step), or null when it is fine. An empty
+ * field is not an error: it is simply not entered yet.
+ */
+export function fieldError(field: ManualField, value: number | undefined): string | null {
+  if (value === undefined || !Number.isFinite(value)) return null;
+  if (value < field.min || value > field.max) return `Enter a score from ${field.min} to ${field.max}.`;
+  const step = field.step ?? 1;
+  const steps = (value - field.min) / step;
+  if (Math.abs(steps - Math.round(steps)) > 1e-9) {
+    return step === 1 ? 'Enter a whole number.' : `Enter a multiple of ${step}.`;
+  }
+  return null;
 }
 
 /** Name and description come from the hub registry (`assessmentBySlug`). */
@@ -171,15 +188,19 @@ export const KEYS = {
 } as const;
 
 /**
- * True when `values` holds a finite number for every one of the child's
- * manual fields — the rule for a child counting as "complete" everywhere
+ * True when `values` holds a valid number (in range, see `fieldError`) for
+ * every one of the child's manual fields — the rule for a child counting as
+ * "complete" everywhere
  * (collection cards, patient review, classification results).
  */
 export function hasAllFields(
   child: ChildAssessment,
   values: Record<string, number | undefined> | null | undefined,
 ): boolean {
-  return !!values && child.manualFields.every((f) => Number.isFinite(values[f.key]));
+  return (
+    !!values &&
+    child.manualFields.every((f) => Number.isFinite(values[f.key]) && fieldError(f, values[f.key]) === null)
+  );
 }
 
 /**

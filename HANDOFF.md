@@ -31,7 +31,7 @@ Every assessment follows the same pattern: a short intake, the questionnaire, th
 **Three ways to supply a result** (Pain Classification only):
 
 1. **Take the test** on screen.
-2. **Manual entry**: type the sub-scores from a paper test already scored by hand.
+2. **Manual entry**: type the sub-scores from a paper test already scored by hand. Each box shows its allowed range, for example (0–8). A score outside that range, or a decimal, is outlined in red with a short message under the box ("Enter a score from 0 to 8." or "Enter a whole number."). The test does not count as complete until it is fixed. The rule is `fieldError` in `src/assessments/pain-classification/config.ts`.
 3. **Upload completed tests**: a filled PDF, a scan, or phone photos of the printed answer sheets. The app reads the marks and asks a person to confirm them (see *Uploading completed tests*).
 
 **Patient data.** All answers, names and scores are held in the browser's session storage for the current tab only. They are cleared when the user leaves an assessment (for example, back to the hub), which suits shared clinic computers. No server or database exists.
