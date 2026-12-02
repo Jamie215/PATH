@@ -73,6 +73,24 @@ export function drawOutlook(
   moveDown(ctx, 10);
 
   if (subscores) drawPathway(ctx, outlook, state, total, maxScore);
+  drawReference(ctx, outlook);
+}
+
+/** Small muted note under the outlook: short reference with DOI, then the licence. */
+function drawReference(ctx: Ctx, outlook: ScreenerOutlook): void {
+  const { text, doi, licence } = outlook.reference;
+  const size = 8;
+  const lines = [
+    ...wrapText(`Reference: ${text} doi:${doi}`, CONTENT_W, ctx.font, size),
+    ...(licence ? wrapText(licence, CONTENT_W, ctx.font, size) : []),
+  ];
+  moveDown(ctx, 6);
+  ensureSpace(ctx, lines.length * 11);
+  for (const line of lines) {
+    drawText(ctx, line, { size, color: COLOR_MUTED });
+    moveDown(ctx, 11);
+  }
+  moveDown(ctx, 8);
 }
 
 /**

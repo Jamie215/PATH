@@ -9,7 +9,6 @@
  * title text, and the sections unique to that assessment.
  */
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from 'pdf-lib';
-import type { ScreenerReferences } from '../../assessments/screening';
 
 // ---------------------------------------------------------------------------
 // Page geometry
@@ -338,39 +337,6 @@ export function drawComments(ctx: Ctx, comments: string): void {
   for (const line of lines) {
     drawText(ctx, line, { x: MARGIN_X + 8, size: 10 });
     moveDown(ctx, 14);
-  }
-  moveDown(ctx, 8);
-}
-
-/**
- * "References" section: numbered Vancouver-style citations with a hanging
- * indent (DOI written out, since print can't be clicked), then the licence.
- */
-export function drawReferences(ctx: Ctx, refs: ScreenerReferences, heading = 'References'): void {
-  const size = 8.5;
-  const lineH = 11.5;
-  const indent = 16;
-  // Clear of the box or note above (the comments box extends below its cursor).
-  moveDown(ctx, 16);
-  drawSectionHeading(ctx, heading);
-  refs.citations.forEach((c, i) => {
-    const text = c.doi ? `${c.text} doi:${c.doi}` : c.text;
-    const lines = wrapText(text, CONTENT_W - indent, ctx.font, size);
-    ensureSpace(ctx, lines.length * lineH);
-    drawText(ctx, `${i + 1}.`, { size, color: COLOR_MUTED });
-    for (const line of lines) {
-      ensureSpace(ctx, lineH);
-      drawText(ctx, line, { x: MARGIN_X + indent, size, color: COLOR_MUTED });
-      moveDown(ctx, lineH);
-    }
-    moveDown(ctx, 4);
-  });
-  if (refs.licence) {
-    for (const line of wrapText(refs.licence, CONTENT_W, ctx.font, size)) {
-      ensureSpace(ctx, lineH);
-      drawText(ctx, line, { size, color: COLOR_MUTED });
-      moveDown(ctx, lineH);
-    }
   }
   moveDown(ctx, 8);
 }

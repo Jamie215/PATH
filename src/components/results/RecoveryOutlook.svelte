@@ -2,8 +2,8 @@
   /**
    * Recovery outlook headline: the total on a bar split into the screener's
    * zones, with a pin at the score and each zone's name and range beneath it
-   * (the zone names, best to worst, show which way is better). The source
-   * papers are listed under "References" at the end of the results. (The band's conclusion is on the score
+   * (the zone names, best to worst, show which way is better). The reference
+   * note sits under the whole outlook (OutlookSection). (The band's conclusion is on the score
    * card's pill and in the pathway, so it is not repeated here.) Bands and
    * labels come from the screener's `outlook` (TIDS: tids/scoring.ts).
    */

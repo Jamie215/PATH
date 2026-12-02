@@ -146,7 +146,7 @@ The Traumatic Injuries Distress Scale (TIDS) measures distress in the first week
 | 4–10 | Uncertain | Moderate or unknown risk (more workup) |
 | 11–24 | Recovery unlikely | Minimal or no recovery predicted |
 
-The report does not show the study's percentages (for example, the share of people scoring 3 or less who recovered). Those figures show how well the cut scores worked in the validation study, not one patient's chances. Readers who want them can follow the references (see below).
+The report does not show the study's percentages (for example, the share of people scoring 3 or less who recovered). Those figures show how well the cut scores worked in the validation study, not one patient's chances. Readers who want them can follow the reference note under the outlook (see below).
 
 - The subscale flags apply only in the moderate and high bands, as in the decision tree. In the low band the pathway stops at "Recovery predicted".
 
@@ -157,7 +157,7 @@ The report does not show the study's percentages (for example, the share of peop
 
 The bar and the pathway are drawn by `src/components/results/RecoveryOutlook.svelte` and `RecoveryPathway.svelte` on screen, and by `src/lib/pdf/outlook.ts` in the PDFs. Both read the bands and cutoffs from `tids/scoring.ts`.
 
-**References.** The TIDS results page, the Pain Classification results and both PDFs end with a "References" section. It lists, in Vancouver style (the citation style most medical journals use), the two papers the user's guide asks to be cited: the 2016 development paper and the 2021 cut-score paper (with its DOI, a permanent link to the paper, clickable on screen). Then comes the licence line: "TIDS © David M. Walton, December 2022", used under CC BY-NC-SA 4.0. The licence requires this credit. The text is `TIDS_REFERENCES` in `src/assessments/tids/definition.ts`, drawn by `src/components/results/References.svelte` and `drawReferences` in `src/lib/pdf/report-kit.ts`. Other questionnaires can add their own `references` the same way.
+**Reference note.** Under the pathway, a small muted note gives a short Vancouver-style reference (the citation style most medical journals use) to the cut-score paper: "Walton DM, et al. PLoS One. 2021;16(3):e0248745." It is followed by the paper's DOI (a permanent link, clickable on screen) and the licence credit "TIDS © David M. Walton, CC BY-NC-SA 4.0.", which the licence requires. The text is `reference` in `TIDS_OUTLOOK` (`src/assessments/tids/definition.ts`).
 
 ## Pain Classification
 

@@ -70,9 +70,10 @@ test.describe('screeners', () => {
         const top = def.outlook.bands[def.outlook.bands.length - 1];
         await expect(page.locator('.scale__tick--active .scale__zone')).toHaveText(top.zone);
         await expect(page.locator('.sub--flag')).toHaveCount(def.outlook.subscales.length);
-      }
-      if (def.references) {
-        await expect(page.locator('.refs__list li')).toHaveCount(def.references.citations.length);
+        await expect(page.locator('.outlook-section__ref a')).toHaveAttribute(
+          'href',
+          `https://doi.org/${def.outlook.reference.doi}`,
+        );
       }
 
       expect(await expectPdf(page, /Download results/)).toMatch(new RegExp(`^${def.report.filenamePrefix}`));
@@ -123,7 +124,7 @@ test('Pain Classification, professional: manual scores → classification → PD
   await expect(page.locator('main')).toContainText('65.7%'); // TIDS does not change the model
   await expect(page.locator('.scale__tick--active .scale__zone')).toHaveText('Uncertain');
   await expect(page.locator('.sub--flag')).toHaveCount(3);
-  await expect(page.getByRole('heading', { name: 'References (Injury Distress, TIDS)' })).toBeVisible();
+  await expect(page.locator('.outlook-section__ref')).toContainText('PLoS One. 2021');
   await expectPdf(page, /Download results/);
   expect(errors).toEqual([]);
 });
