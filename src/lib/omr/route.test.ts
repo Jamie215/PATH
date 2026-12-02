@@ -1,6 +1,6 @@
 /**
  * Routing tests: render a synthetic sheet for one assessment, then confirm the
- * router picks that assessment over the other three candidates.
+ * router picks that assessment over the other candidates.
  */
 import { describe, it, expect } from 'vitest';
 import { routePage, scoreRead } from './route';
@@ -10,9 +10,16 @@ import { MSI_OMR_TEMPLATE } from '../../assessments/msi/omr-template';
 import { BRIEFSLANSS_OMR_TEMPLATE } from '../../assessments/briefslanss/omr-template';
 import { FREBAQ_OMR_TEMPLATE } from '../../assessments/frebaq/omr-template';
 import { PHQ4_OMR_TEMPLATE } from '../../assessments/phq4/omr-template';
+import { TIDS_OMR_TEMPLATE } from '../../assessments/tids/omr-template';
 import type { OmrTemplate } from '../../assessments/omr/types';
 
-const ALL = [MSI_OMR_TEMPLATE, BRIEFSLANSS_OMR_TEMPLATE, FREBAQ_OMR_TEMPLATE, PHQ4_OMR_TEMPLATE];
+const ALL = [
+  MSI_OMR_TEMPLATE,
+  BRIEFSLANSS_OMR_TEMPLATE,
+  FREBAQ_OMR_TEMPLATE,
+  PHQ4_OMR_TEMPLATE,
+  TIDS_OMR_TEMPLATE,
+];
 
 /** Fill every field of a template with its highest bubble value. */
 function fullAnswers(template: OmrTemplate): Record<string, number> {
