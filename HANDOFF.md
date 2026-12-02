@@ -140,17 +140,19 @@ The Traumatic Injuries Distress Scale (TIDS) measures distress in the first week
 
 - The total falls in one of three bands, taken from the guide's decision tree:
 
-| Total | Band | Published figure (Walton et al., PLoS One 2021) |
-| --- | --- | --- |
-| 0–3 | Recovery predicted | 87 of 100 fully recovered from disability by 3 months; 98 of 100 recovered rapidly from pain |
-| 4–10 | Moderate or unknown risk (more workup) | None published |
-| 11–24 | Minimal or no recovery predicted | 68 of 100 had not fully recovered from disability by 12 months |
+| Total | Zone on the bar | Band (decision tree) | Figure shown |
+| --- | --- | --- | --- |
+| 0–3 | Recovery likely | Recovery predicted | 87% likely to recover |
+| 4–10 | Uncertain | Moderate or unknown risk (more workup) | Likelihood unknown |
+| 11–24 | Recovery unlikely | Minimal or no recovery predicted | 68% likely to have minimal or no recovery |
+
+The two figures are positive predictive values (the share of people in that score range who had that outcome) for the "interference" outcome in Table 5 of Walton et al., PLoS One 2021: 0.87 for recovery at 3 or less, and 0.68 for minimal or no recovery at 11 or more. No figure is published for 4–10. They are set by `RECOVERY_ODDS` in `src/assessments/tids/scoring.ts`.
 
 - The subscale flags apply only in the moderate and high bands, as in the decision tree. In the low band the pathway stops at "Recovery predicted".
 
 **Recovery outlook (what the results show).** The same picture appears on the TIDS results page, the Pain Classification results and both PDF reports:
 
-1. A **zoned score bar**: 0–24 split into the three bands, with a marker at the patient's total, then the band's conclusion and its published figure written as "X of 100 people". A note says these are figures for groups in the study, not a personal prediction.
+1. A **zoned score bar**: 0–24 split into the three zones, with a marker at the patient's total. A caption above the bar shows the direction: a lower score means a better outlook. Each zone's name and range sit under the bar. Below it are the band's conclusion and its short published figure, with the source.
 2. A **decision pathway**: the guide's decision tree redrawn, with the patient's route highlighted (total → band → subscales → focus). Each subscale shows its score, its cutoff, and the suggested focus when flagged.
 
 The bar and the pathway are drawn by `src/components/results/RecoveryOutlook.svelte` and `RecoveryPathway.svelte` on screen, and by `src/lib/pdf/outlook.ts` in the PDFs. Both read the bands and cutoffs from `tids/scoring.ts`.

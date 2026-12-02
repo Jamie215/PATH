@@ -10,6 +10,7 @@ import {
   BANDS,
   MAX_SCORE,
   RECOVERY_ODDS,
+  RECOVERY_ODDS_SOURCE,
   SCORING,
   SUBSCALES,
   score,
@@ -25,7 +26,7 @@ export const TIDS_OUTLOOK: ScreenerOutlook = {
       key: 'low',
       min: 0,
       max: BANDS.lowMax,
-      zone: 'Low',
+      zone: 'Recovery likely',
       label: BAND_LABELS.low,
       tone: 'normal',
       odds: RECOVERY_ODDS.low,
@@ -35,7 +36,7 @@ export const TIDS_OUTLOOK: ScreenerOutlook = {
       key: 'moderate',
       min: BANDS.lowMax + 1,
       max: BANDS.highMin - 1,
-      zone: 'Moderate',
+      zone: 'Uncertain',
       label: BAND_LABELS.moderate,
       tone: 'moderate',
       odds: RECOVERY_ODDS.moderate,
@@ -45,7 +46,7 @@ export const TIDS_OUTLOOK: ScreenerOutlook = {
       key: 'high',
       min: BANDS.highMin,
       max: MAX_SCORE,
-      zone: 'High',
+      zone: 'Recovery unlikely',
       label: BAND_LABELS.high,
       tone: 'severe',
       odds: RECOVERY_ODDS.high,
@@ -53,9 +54,7 @@ export const TIDS_OUTLOOK: ScreenerOutlook = {
     },
   ],
   subscales: SUBSCALES.map(({ key, label, max, cutoff, focus }) => ({ key, label, max, cutoff, focus })),
-  source:
-    'Figures are for groups of people with acute musculoskeletal injuries in the published study ' +
-    '(Walton et al., PLoS One 2021), not a personal prediction.',
+  source: RECOVERY_ODDS_SOURCE,
 };
 
 export const TIDS: ScreenerDefinition = {

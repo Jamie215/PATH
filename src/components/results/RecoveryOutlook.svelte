@@ -1,9 +1,10 @@
 <script lang="ts">
   /**
    * Recovery outlook headline: the total on a bar split into the screener's
-   * risk zones, with a pin at the score, then the band's conclusion and the
-   * published recovery figures in "X of 100" form. Bands, labels and figures
-   * all come from the screener's `outlook` (TIDS: tids/scoring.ts).
+   * zones (lower score = better outlook, shown by a caption above the bar),
+   * with a pin at the score and each zone's name and range beneath it. Then
+   * the band's conclusion and its short published figure. Bands, labels and
+   * figures all come from the screener's `outlook` (TIDS: tids/scoring.ts).
    */
   import type { ScreenerOutlook } from '../../assessments/screening';
   import { bandFor } from '../../assessments/outlook';
@@ -28,6 +29,10 @@
 
 <div class="outlook">
   <figure class="scale" aria-label={summary}>
+    <div class="scale__direction" aria-hidden="true">
+      <span>← Lower score: better outlook</span>
+      <span>Higher score: poorer outlook →</span>
+    </div>
     <div class="scale__pin-row" aria-hidden="true">
       <span class="scale__pin" style:left="{pinPct}%">
         <span class="scale__pin-label">{total}</span>
@@ -40,14 +45,13 @@
           class="zone zone--{b.tone}"
           class:zone--active={b.key === band.key}
           style:flex-grow={b.max - b.min + 1}
-        >
-          <span class="zone__name">{b.zone}</span>
-        </div>
+        ></div>
       {/each}
     </div>
     <div class="scale__ticks" aria-hidden="true">
       {#each outlook.bands as b (b.key)}
-        <div class="scale__tick" style:flex-grow={b.max - b.min + 1}>
+        <div class="scale__tick" class:scale__tick--active={b.key === band.key} style:flex-grow={b.max - b.min + 1}>
+          <span class="scale__zone">{b.zone}</span>
           <span>{b.min === b.max ? b.min : `${b.min}–${b.max}`}</span>
         </div>
       {/each}
@@ -56,11 +60,9 @@
 
   <div class="verdict verdict--{band.tone}">
     <p class="verdict__label">{band.label}</p>
-    <ul class="verdict__odds">
-      {#each band.odds as line (line)}
-        <li>{line}</li>
-      {/each}
-    </ul>
+    {#each band.odds as line (line)}
+      <p class="verdict__odds">{line}</p>
+    {/each}
   </div>
   <p class="outlook__source">{outlook.source}</p>
 </div>
@@ -74,6 +76,14 @@
 
   .scale {
     margin: 0;
+  }
+
+  .scale__direction {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
   }
 
   .scale__pin-row {
@@ -115,11 +125,7 @@
 
   .zone {
     flex-basis: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
     min-width: 0;
-    padding: 0 var(--space-1);
     opacity: 0.45;
   }
 
@@ -128,24 +134,13 @@
   }
 
   .zone--normal {
-    background: var(--color-primary-tint-soft);
-    color: var(--color-primary);
+    background: var(--color-primary-tint);
   }
   .zone--moderate {
     background: var(--color-amber-200);
-    color: var(--color-amber-900);
   }
   .zone--severe {
     background: var(--color-amber-500);
-    color: var(--color-amber-900);
-  }
-
-  .zone__name {
-    font-size: 0.8rem;
-    font-weight: 600;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
 
   .scale__ticks {
@@ -157,10 +152,22 @@
   .scale__tick {
     flex-basis: 0;
     min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     text-align: center;
     font-size: 0.8rem;
+    line-height: 1.3;
     color: var(--color-text-muted);
     font-variant-numeric: tabular-nums;
+  }
+
+  .scale__zone {
+    font-weight: 600;
+  }
+
+  .scale__tick--active .scale__zone {
+    color: var(--color-text);
   }
 
   .verdict {
@@ -191,10 +198,8 @@
 
   .verdict__odds {
     margin: 0;
-    padding-left: var(--space-5);
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
+    font-size: 1.1rem;
+    font-weight: 600;
     color: var(--color-text);
   }
 
@@ -205,7 +210,8 @@
   }
 
   @media (max-width: 480px) {
-    .zone__name {
+    .scale__direction,
+    .scale__tick {
       font-size: 0.7rem;
     }
   }

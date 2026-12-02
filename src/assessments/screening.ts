@@ -51,12 +51,12 @@ export interface OutlookBand {
   /** Inclusive score range. */
   min: number;
   max: number;
-  /** Short zone name on the bar, e.g. "Low risk". */
+  /** Short zone name shown under the bar, e.g. "Recovery likely". */
   zone: string;
   /** The conclusion for this band, e.g. "Recovery predicted". */
   label: string;
   tone: Tone;
-  /** Plain-language published figures for this band (may be one caveat). */
+  /** Short published figure(s) for this band, e.g. "87% likely to recover". */
   odds: readonly string[];
   /** True when the decision pathway goes on to check the subscales. */
   checksSubscales: boolean;
@@ -72,7 +72,7 @@ export interface ScreenerOutlook {
   heading: string;
   bands: readonly OutlookBand[];
   subscales: readonly OutlookSubscale[];
-  /** Where the published figures come from (shown under the outlook). */
+  /** Short citation for the figures, shown under them. */
   source: string;
 }
 

@@ -164,8 +164,14 @@ describe('recovery outlook', () => {
     ]);
   });
 
-  it('gives the published figures only at the two cut scores', () => {
-    expect(TIDS_OUTLOOK.bands.map((b) => b.odds.some((o) => /of 100/.test(o)))).toEqual([true, false, true]);
+  it('gives one Table 5 figure at each cut score, and none in between', () => {
+    const percents = TIDS_OUTLOOK.bands.map((b) => b.odds.flatMap((o) => o.match(/\d+%/g) ?? []));
+    // PPVs 0.87 (recovery, ≤3) and 0.68 (minimal or no recovery, ≥11).
+    expect(percents).toEqual([['87%'], [], ['68%']]);
+  });
+
+  it('names the zones from best to worst outlook as the score rises', () => {
+    expect(TIDS_OUTLOOK.bands.map((b) => b.zone)).toEqual(['Recovery likely', 'Uncertain', 'Recovery unlikely']);
   });
 });
 

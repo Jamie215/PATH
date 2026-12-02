@@ -101,22 +101,21 @@ export const BAND_LABELS: Record<Band, string> = {
 };
 
 /**
- * Published recovery figures, written as natural frequencies ("X of 100").
- * They exist only at the two cut scores; the moderate band has none.
- * Positive predictive values from PLoS One 2021, Table 5, and the guide text.
+ * Published recovery figures, one short line per band. Each is a positive
+ * predictive value (PPV: the share of people in that band who had that
+ * outcome) from Walton et al., PLoS One 2021, Table 5, interference outcome:
+ *   - ≤3:  "%Interference Recovery Predicted (Rapid or Delayed)", PPV 0.87
+ *   - ≥11: "Minimal or No %Interference Recovery Predicted",      PPV 0.68
+ * Figures exist only at the two cut scores; the moderate band has none.
  */
 export const RECOVERY_ODDS: Record<Band, readonly string[]> = {
-  low: [
-    `87 of 100 people scoring ${BANDS.lowMax} or less fully recovered from disability by 3 months.`,
-    `98 of 100 people scoring ${BANDS.lowMax} or less recovered rapidly from pain.`,
-  ],
-  moderate: [
-    'Risk unclear: there is no published recovery figure for this range. Further workup is advised.',
-  ],
-  high: [
-    `68 of 100 people scoring ${BANDS.highMin} or more had not fully recovered from disability by 12 months.`,
-  ],
+  low: ['87% likely to recover'],
+  moderate: ['Likelihood unknown'],
+  high: ['68% likely to have minimal or no recovery'],
 };
+
+/** Where `RECOVERY_ODDS` comes from, shown under the figure. */
+export const RECOVERY_ODDS_SOURCE = 'Walton et al., PLoS One 2021, Table 5';
 
 // --- Types -------------------------------------------------------------------
 

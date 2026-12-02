@@ -21,12 +21,10 @@ import {
   COLOR_AMBER_BG,
   COLOR_AMBER_BORDER,
   COLOR_AMBER_PILL_BG,
-  COLOR_AMBER_PILL_TEXT,
   COLOR_BORDER,
   COLOR_MUTED,
   COLOR_PRIMARY,
   COLOR_PRIMARY_TINT,
-  COLOR_PRIMARY_TINT_SOFT,
   COLOR_TEXT,
   COLOR_TINT,
   CONTENT_W,
@@ -38,10 +36,10 @@ import {
 /** Opacity for the parts of the bar and pathway the patient's route skips. */
 const FADED = 0.4;
 
-function zoneColors(tone: Tone): { fill: Rgb; text: Rgb } {
-  if (tone === 'severe') return { fill: COLOR_AMBER_500, text: COLOR_AMBER_PILL_TEXT };
-  if (tone === 'moderate' || tone === 'mild') return { fill: COLOR_AMBER_PILL_BG, text: COLOR_AMBER_PILL_TEXT };
-  return { fill: COLOR_PRIMARY_TINT_SOFT, text: COLOR_PRIMARY };
+function zoneFill(tone: Tone): Rgb {
+  if (tone === 'severe') return COLOR_AMBER_500;
+  if (tone === 'moderate' || tone === 'mild') return COLOR_AMBER_PILL_BG;
+  return COLOR_PRIMARY_TINT;
 }
 
 function activeBorder(tone: Tone): Rgb {
@@ -84,15 +82,29 @@ export function drawOutlook(
   if (subscores) drawPathway(ctx, outlook, state);
 }
 
-/** The zoned 0–max bar, a pin at the total, and the range under each zone. */
+/**
+ * The zoned 0–max bar: a direction caption above it (lower = better), a pin
+ * at the total, and each zone's name and range beneath it.
+ */
 function drawBar(ctx: Ctx, bands: readonly OutlookBand[], active: OutlookBand, total: number, maxScore: number): void {
-  const barH = 22;
-  ensureSpace(ctx, barH + 56);
+  const barH = 18;
+  ensureSpace(ctx, barH + 90);
   const slotW = CONTENT_W / (maxScore + 1);
   const pinX = MARGIN_X + (Math.min(maxScore, Math.max(0, total)) + 0.5) * slotW;
 
+  // Direction caption: which end of the scale is the better outlook.
+  // (Standard PDF fonts have no arrow glyphs, so the arrows are drawn.)
+  moveDown(ctx, 4);
+  ctx.page.drawSvgPath('M 0 0 L 5 -3 L 5 3 Z', { x: MARGIN_X, y: ctx.y + 3, color: COLOR_MUTED });
+  drawText(ctx, 'Lower score: better outlook', { x: MARGIN_X + 8, size: 8.5, color: COLOR_MUTED });
+  const right = MARGIN_X + CONTENT_W;
+  const rightText = 'Higher score: poorer outlook';
+  const rw = ctx.font.widthOfTextAtSize(rightText, 8.5);
+  drawText(ctx, rightText, { x: right - 8 - rw, size: 8.5, color: COLOR_MUTED });
+  ctx.page.drawSvgPath('M 0 0 L -5 -3 L -5 3 Z', { x: right, y: ctx.y + 3, color: COLOR_MUTED });
+
   // Score label above the pin.
-  moveDown(ctx, 14);
+  moveDown(ctx, 18);
   centred(ctx, String(total), pinX, ctx.y, 12, true, COLOR_TEXT);
   moveDown(ctx, 12);
 
@@ -101,34 +113,31 @@ function drawBar(ctx: Ctx, bands: readonly OutlookBand[], active: OutlookBand, t
     const x = MARGIN_X + b.min * slotW;
     const w = (b.max - b.min + 1) * slotW;
     const on = b.key === active.key;
-    const { fill, text } = zoneColors(b.tone);
     ctx.page.drawRectangle({
       x: x + 1,
       y: barTop - barH,
       width: w - 2,
       height: barH,
-      color: fill,
+      color: zoneFill(b.tone),
       opacity: on ? 1 : FADED,
     });
-    const size = 8.5;
-    if (ctx.fontBold.widthOfTextAtSize(b.zone, size) < w - 6) {
-      centred(ctx, b.zone, x + w / 2, barTop - barH / 2 - 3, size, true, text, on ? 1 : 0.6);
-    }
+    // Zone name, then its range, under the zone.
+    centred(ctx, b.zone, x + w / 2, barTop - barH - 12, 8.5, true, on ? COLOR_TEXT : COLOR_MUTED);
     const range = b.min === b.max ? String(b.min) : `${b.min}–${b.max}`;
-    centred(ctx, range, x + w / 2, barTop - barH - 12, 8.5, false, COLOR_MUTED);
+    centred(ctx, range, x + w / 2, barTop - barH - 23, 8.5, false, COLOR_MUTED);
   }
 
-  // Pin: a downward triangle just above the bar, clear of the zone names.
+  // Pin: a downward triangle just above the bar.
   ctx.page.drawSvgPath('M -5 0 L 5 0 L 0 7 Z', { x: pinX, y: barTop + 8, color: COLOR_TEXT });
 
-  moveDown(ctx, barH + 26);
+  moveDown(ctx, barH + 38);
 }
 
-/** Tinted box: the band's conclusion and its published figures. */
+/** Tinted box: the band's conclusion and its short published figure. */
 function drawVerdict(ctx: Ctx, band: OutlookBand): void {
-  const size = 10;
-  const lines = band.odds.flatMap((o) => wrapText(o, CONTENT_W - 40, ctx.font, size).map((l, i) => ({ l, first: i === 0 })));
-  const boxH = 26 + lines.length * 14 + 6;
+  const size = 12;
+  const lines = band.odds.flatMap((o) => wrapText(o, CONTENT_W - 32, ctx.fontBold, size));
+  const boxH = 26 + lines.length * 16 + 6;
   ensureSpace(ctx, boxH + 10);
   const top = ctx.y;
   const isNormal = band.tone === 'normal';
@@ -146,10 +155,9 @@ function drawVerdict(ctx: Ctx, band: OutlookBand): void {
   moveDown(ctx, 17);
   drawText(ctx, band.label, { x: MARGIN_X + 16, size: 11, bold: true });
   moveDown(ctx, 16);
-  for (const { l, first } of lines) {
-    if (first) drawText(ctx, '•', { x: MARGIN_X + 18, size });
-    drawText(ctx, l, { x: MARGIN_X + 28, size });
-    moveDown(ctx, 14);
+  for (const line of lines) {
+    drawText(ctx, line, { x: MARGIN_X + 16, size, bold: true });
+    moveDown(ctx, 16);
   }
   ctx.y = top - boxH - 16;
 }
