@@ -148,7 +148,7 @@ The Traumatic Injuries Distress Scale (TIDS) measures distress in the first week
 
 The report does not show the study's percentages (for example, the share of people scoring 3 or less who recovered). Those figures show how well the cut scores worked in the validation study, not one patient's chances. Readers who want them can follow the reference note under the outlook (see below).
 
-- The subscale flags apply only in the moderate and high bands, as in the decision tree. In the low band the pathway stops at "Recovery predicted".
+- The subscale flags apply only in the moderate and high bands, as in the decision tree. In the low band the pathway stops at "Recovery predicted". This rule is `SUBSCALES_CHECKED` in `src/assessments/tids/scoring.ts`. *To confirm with the PI:* the guide's text says the subscales are used only "when no or limited recovery is predicted" (11 or more), while its tree also includes 4–10; the app follows the tree.
 
 **Recovery outlook (what the results show).** The same picture appears on the TIDS results page, the Pain Classification results and both PDF reports:
 

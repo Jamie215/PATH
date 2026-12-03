@@ -15,12 +15,18 @@ import {
   MAX_SCORE,
   SCORING,
   SUBSCALES,
+  SUBSCALES_CHECKED,
   score,
+  tone,
   type TIDSResponse,
 } from './scoring';
 import { TIDS_OMR_TEMPLATE } from './omr-template';
 
-/** Built entirely from scoring.ts, so no cutoff is restated here. */
+/**
+ * Built entirely from scoring.ts (ranges, labels, colour tone and which bands
+ * check the subscales), so no clinical rule is restated here; only the zone
+ * names and the reference are display text.
+ */
 export const TIDS_OUTLOOK: ScreenerOutlook = {
   heading: 'Recovery outlook',
   bands: [
@@ -30,8 +36,8 @@ export const TIDS_OUTLOOK: ScreenerOutlook = {
       max: BANDS.lowMax,
       zone: 'Recovery likely',
       label: BAND_LABELS.low,
-      tone: 'normal',
-      checksSubscales: false,
+      tone: tone(0),
+      checksSubscales: SUBSCALES_CHECKED.low,
     },
     {
       key: 'moderate',
@@ -39,8 +45,8 @@ export const TIDS_OUTLOOK: ScreenerOutlook = {
       max: BANDS.highMin - 1,
       zone: 'Uncertain',
       label: BAND_LABELS.moderate,
-      tone: 'moderate',
-      checksSubscales: true,
+      tone: tone(BANDS.lowMax + 1),
+      checksSubscales: SUBSCALES_CHECKED.moderate,
     },
     {
       key: 'high',
@@ -48,8 +54,8 @@ export const TIDS_OUTLOOK: ScreenerOutlook = {
       max: MAX_SCORE,
       zone: 'Recovery unlikely',
       label: BAND_LABELS.high,
-      tone: 'severe',
-      checksSubscales: true,
+      tone: tone(BANDS.highMin),
+      checksSubscales: SUBSCALES_CHECKED.high,
     },
   ],
   subscales: SUBSCALES.map(({ key, label, max, cutoff, focus }) => ({ key, label, max, cutoff, focus })),

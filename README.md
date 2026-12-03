@@ -132,6 +132,10 @@ until you do).
 - **TIDS band for a total of 10:** the TIDS user's guide text gives the
   moderate band as 4–9 but its decision tree says 4–10. The app follows the
   tree, so 10 is moderate (`BANDS` in `assessments/tids/scoring.ts`).
+- **TIDS subscales in the moderate band:** the guide's text says the
+  subscales are used "when no or limited recovery is predicted" (11 or more
+  only), but its decision tree also sends 4–10 to them. The app follows the
+  tree (`SUBSCALES_CHECKED` in `assessments/tids/scoring.ts`).
 - **Questionnaire sources and licensing** (MSI, FreBAQ, PHQ-4, Brief
   S-LANSS) are not yet documented or shown in the app. TIDS: a note under
   its recovery outlook gives a short reference to the cut-score paper (Walton

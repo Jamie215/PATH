@@ -100,6 +100,17 @@ export const BAND_LABELS: Record<Band, string> = {
   high: 'Minimal or no recovery predicted',
 };
 
+/**
+ * Bands where the decision pathway goes on to check the subscales. From the
+ * guide's decision tree (page 3): "3 or under" stops at "Recovery predicted";
+ * "4 to 10" and "11 or greater" both lead to the subscales.
+ *
+ * TODO(PI): the guide's text says the subscales are used "when no or limited
+ * recovery is predicted" (the high band only); we follow the tree, so the
+ * moderate band checks them too. Confirm with the PI.
+ */
+export const SUBSCALES_CHECKED: Record<Band, boolean> = { low: false, moderate: true, high: true };
+
 // --- Types -------------------------------------------------------------------
 
 /** Ordinal rating per item: 0=Never, 1=Occasionally, 2=Often. */

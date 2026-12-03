@@ -139,6 +139,16 @@ describe('recovery outlook', () => {
     for (let t = 0; t <= tids.MAX_SCORE; t++) expect(bandFor(TIDS_OUTLOOK, t).key).toBe(tids.band(t));
   });
 
+  it("colours each band with the same tone as the score card (scoring.ts tone())", () => {
+    for (let t = 0; t <= tids.MAX_SCORE; t++) expect(bandFor(TIDS_OUTLOOK, t).tone).toBe(tids.tone(t));
+  });
+
+  it('checks the subscales in the bands the decision tree says (scoring.ts)', () => {
+    expect(TIDS_OUTLOOK.bands.map((b) => [b.key, b.checksSubscales])).toEqual(
+      Object.entries(tids.SUBSCALES_CHECKED),
+    );
+  });
+
   it('stops at "Recovery predicted" in the low band, without flagging subscales', () => {
     const s = resolveOutlook(TIDS_OUTLOOK, 3, { pain: 3, affect: 0, intrusion: 0 });
     expect(s.band.key).toBe('low');
