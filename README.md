@@ -88,17 +88,18 @@ total score, like PHQ-4. To add one, say with the slug `newtool`:
    name, description and icon in `src/assessments/registry.ts`.
 
 That gives it a survey page (`/newtool/`), a results page and a PDF
-report. A screener with
-prognostic bands and subscales can also
-set `outlook` in its definition (see `tids/definition.ts`): its results page
-and PDF then show a zoned score bar and a decision pathway, and its
-`score()` should return `subscales`. To feed it into Pain Classification, also add
-`screenerChild(NEWTOOL)` to `ACUTE_CHILDREN` in
-`src/assessments/pain-classification/config.ts`; the model in its
-`scoring.ts` would need new coefficients for it. (TIDS is the exception:
-it is a composite child, entered as its three subscales, but it is shown
-beside the classification and is not an input to the model.) `npm test` checks the
-pieces agree, for example that the answer sheet has one row per question.
+report. A screener with prognostic bands and subscales can also set
+`outlook` in its definition (see `tids/definition.ts`): its results page and
+PDF then show a zoned score bar and a decision pathway, and its `score()`
+should return `subscales`.
+
+To feed it into Pain Classification, also add `screenerChild(NEWTOOL)` to
+`ACUTE_CHILDREN` in `src/assessments/pain-classification/config.ts`; the
+model in its `scoring.ts` would need new coefficients for it. (TIDS is the
+exception: it is a composite child, entered as its three subscales, but it
+is shown beside the classification and is not an input to the model.)
+`npm test` checks the pieces agree, for example that the answer sheet has
+one row per question.
 
 ## Privacy and network use
 
