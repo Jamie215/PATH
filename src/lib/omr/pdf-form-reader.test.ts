@@ -12,6 +12,7 @@ import { FREBAQ_OMR_TEMPLATE } from '../../assessments/frebaq/omr-template';
 import { MSI_OMR_TEMPLATE } from '../../assessments/msi/omr-template';
 import { BRIEFSLANSS_OMR_TEMPLATE } from '../../assessments/briefslanss/omr-template';
 import { PHQ4_OMR_TEMPLATE } from '../../assessments/phq4/omr-template';
+import { TIDS_OMR_TEMPLATE } from '../../assessments/tids/omr-template';
 import type { OmrTemplate } from '../../assessments/omr/types';
 
 /** Generate the template's sheet, select the given options, return the bytes. */
@@ -172,6 +173,7 @@ const ALL_TEMPLATES = [
   BRIEFSLANSS_OMR_TEMPLATE,
   FREBAQ_OMR_TEMPLATE,
   PHQ4_OMR_TEMPLATE,
+  TIDS_OMR_TEMPLATE,
 ];
 
 describe('readCombinedPdfForm', () => {
@@ -197,11 +199,11 @@ describe('readCombinedPdfForm', () => {
     }
     // Each sheet is one page, laid in order — so the review UI can open the
     // combined PDF straight to each test's page.
-    expect(result.children.map((c) => c.page)).toEqual([0, 1, 2, 3]);
+    expect(result.children.map((c) => c.page)).toEqual(ALL_TEMPLATES.map((_, i) => i));
   });
 
   it('returns only the assessments that were actually filled (partial upload)', async () => {
-    // A combined document laid out with all four sheets, but only two filled in.
+    // A combined document laid out with every sheet, but only two filled in.
     const entries = ALL_TEMPLATES.map((template) => ({
       template,
       answers:

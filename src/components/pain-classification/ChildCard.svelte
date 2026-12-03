@@ -3,10 +3,12 @@
    * One child assessment on the professional collection page: its heading,
    * "Take test" / "Edit the response" and "Download test" actions, the
    * manual-entry score fields, an optional bothersome-area field, and a
-   * comment box. Pure view — the collection page owns and persists the values.
+   * comment box. A score outside its field's range (or not a whole number) is
+   * marked and explained under the box, and the test does not count as done.
+   * Pure view — the collection page owns and persists the values.
    */
   import OmrSheetButton from '../OmrSheetButton.svelte';
-  import type { ChildAssessment } from '../../assessments/pain-classification/config';
+  import { fieldError, type ChildAssessment } from '../../assessments/pain-classification/config';
 
   interface Props {
     child: ChildAssessment;
@@ -36,6 +38,7 @@
     onComment,
     onArea,
   }: Props = $props();
+  const id = $props.id();
 </script>
 
 <div class="card" class:card--done={complete}>
@@ -72,19 +75,27 @@
     {/if}
     <div class="card__fields">
       {#each child.manualFields as f (f.key)}
+        {@const error = fieldError(f, values[f.key])}
+        {@const errorId = `${id}-${f.key}-error`}
         <label class="field">
           <span class="field__label">
             {f.label} <span class="field__range">({f.min}–{f.max})</span>
           </span>
           <input
             class="text-input field__input"
+            class:field--error={!!error}
             type="number"
             min={f.min}
             max={f.max}
             step={f.step ?? 1}
             value={values[f.key] ?? ''}
+            aria-invalid={!!error}
+            aria-describedby={error ? errorId : undefined}
             oninput={(e) => onField(f.key, e.currentTarget.valueAsNumber)}
           />
+          {#if error}
+            <span id={errorId} class="field__error field__error--inline" role="alert">{error}</span>
+          {/if}
         </label>
       {/each}
 
@@ -230,6 +241,13 @@
 
   .field__input {
     width: 8rem;
+  }
+
+  /* The label is a column with its own gap, so drop the global top margin and
+     keep the message to the box's width. */
+  .field__error--inline {
+    margin: 0;
+    max-width: 12rem;
   }
 
   .field__textarea {

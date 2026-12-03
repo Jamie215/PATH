@@ -81,6 +81,16 @@ export const assessments: AssessmentSummary[] = [
     hideFromHub: true,
   },
   {
+    slug: 'tids',
+    title: 'Injury Distress',
+    shortName: 'Injury Distress',
+    description:
+      'A twelve-item measure of distress after a recent injury that predicts the likelihood of recovery.',
+    icon: 'healing',
+    status: 'available',
+    estimatedMinutes: 3,
+  },
+  {
     slug: 'pain-classification',
     title: 'Pain Classification Assessment',
     shortName: 'Pain Classification',

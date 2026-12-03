@@ -2,8 +2,9 @@
  * Configuration for the Pain Classification composite assessment.
  *
  * Pain Classification is a *parent* assessment: it collects the results of
- * four child assessments (MSI, BriefSLANSS, FreBAQ, PHQ-4) and combines them
- * into a single classification.
+ * five child assessments (MSI, BriefSLANSS, FreBAQ, PHQ-4, TIDS). The first
+ * four are combined into a single classification; TIDS is reported beside it
+ * as a recovery outlook (the classification model does not use it).
  *
  * The user reaches this from the hub, answers two intake questions
  * (pain type + role), and — for the acute pathway — lands on a collection
@@ -30,6 +31,8 @@ import type { ScreenerDefinition } from '../screening';
 import { BRIEFSLANSS } from '../briefslanss/definition';
 import { FREBAQ } from '../frebaq/definition';
 import { PHQ4 } from '../phq4/definition';
+import { TIDS } from '../tids/definition';
+import { SUBSCALES as TIDS_SUBSCALES } from '../tids/scoring';
 import { AREA_HINT } from '../frebaq/questions';
 
 export type PainType = 'acute' | 'chronic';
@@ -42,7 +45,24 @@ export interface ManualField {
   label: string;
   min: number;
   max: number;
+  /** Allowed increment from `min`; whole numbers (1) when unset. */
   step?: number;
+}
+
+/**
+ * Why a typed value is not accepted for a field (outside its range, or not a
+ * whole number / multiple of its step), or null when it is fine. An empty
+ * field is not an error: it is simply not entered yet.
+ */
+export function fieldError(field: ManualField, value: number | undefined): string | null {
+  if (value === undefined || !Number.isFinite(value)) return null;
+  if (value < field.min || value > field.max) return `Enter a score from ${field.min} to ${field.max}.`;
+  const step = field.step ?? 1;
+  const steps = (value - field.min) / step;
+  if (Math.abs(steps - Math.round(steps)) > 1e-9) {
+    return step === 1 ? 'Enter a whole number.' : `Enter a multiple of ${step}.`;
+  }
+  return null;
 }
 
 /** Name and description come from the hub registry (`assessmentBySlug`). */
@@ -62,7 +82,7 @@ export interface ChildAssessment extends ChildMeta {
    * If set, this child has a printable/fillable OMR answer sheet, and can be
    * satisfied by uploading it (filled PDF, scan, or photo). The reader decodes
    * the sheet against this template; the user then confirms via the child's own
-   * survey before it feeds the composite. All four acute children have a sheet.
+   * survey before it feeds the composite. Every acute child has a sheet.
    */
   omrTemplate?: OmrTemplate;
   /**
@@ -136,6 +156,24 @@ export const ACUTE_CHILDREN: ChildAssessment[] = [
     },
   }),
   screenerChild(PHQ4),
+  {
+    // Entered as its three subscales so the decision pathway can show which
+    // one drives the risk; the total is their sum (tids/scoring.ts).
+    ...meta(TIDS.slug),
+    manualFields: TIDS_SUBSCALES.map((s) => ({ key: s.key, label: s.label, min: 0, max: s.max })),
+    fromResult: (r) => {
+      const sub = (r as { subscales?: Record<string, unknown> } | null)?.subscales;
+      if (!sub) return null;
+      const values: Record<string, number> = {};
+      for (const s of TIDS_SUBSCALES) {
+        const v = num(sub[s.key]);
+        if (v === null) return null;
+        values[s.key] = v;
+      }
+      return values;
+    },
+    omrTemplate: TIDS.omrTemplate,
+  },
 ];
 
 /** sessionStorage keys owned by the parent (sans the `path:` prefix). */
@@ -150,15 +188,19 @@ export const KEYS = {
 } as const;
 
 /**
- * True when `values` holds a finite number for every one of the child's
- * manual fields — the rule for a child counting as "complete" everywhere
+ * True when `values` holds a valid number (in range, see `fieldError`) for
+ * every one of the child's manual fields — the rule for a child counting as
+ * "complete" everywhere
  * (collection cards, patient review, classification results).
  */
 export function hasAllFields(
   child: ChildAssessment,
   values: Record<string, number | undefined> | null | undefined,
 ): boolean {
-  return !!values && child.manualFields.every((f) => Number.isFinite(values[f.key]));
+  return (
+    !!values &&
+    child.manualFields.every((f) => Number.isFinite(values[f.key]) && fieldError(f, values[f.key]) === null)
+  );
 }
 
 /**

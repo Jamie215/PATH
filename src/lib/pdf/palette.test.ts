@@ -28,6 +28,8 @@ const PAIRS: [keyof typeof kit, string][] = [
   ['COLOR_AMBER_BG', '--color-amber-50'],
   ['COLOR_AMBER_PILL_BG', '--color-amber-200'],
   ['COLOR_AMBER_PILL_TEXT', '--color-amber-900'],
+  ['COLOR_AMBER_400', '--color-amber-400'],
+  ['COLOR_AMBER_500', '--color-amber-500'],
   ['COLOR_SUCCESS', '--color-success'],
   ['COLOR_DANGER', '--color-danger'],
   ['COLOR_WARNING', '--color-warning'],

@@ -15,7 +15,8 @@ Everything runs inside the web browser. Answers, names and scores are never sent
 | --- | --- | --- | --- |
 | Symptom Index (MSI) | Somatic and non-somatic symptom burden | 10 symptoms × 2 ratings | Hub card |
 | Body Awareness (FreBAQ) | Disrupted self-perception of the painful body area | 6 | Hub card |
-| Pain Classification | Combines the four tests below into one classification | 2 intake questions + 4 tests | Hub card |
+| Injury Distress (TIDS) | Distress after a recent injury, and the likelihood of recovery | 12 | Hub card, and inside Pain Classification |
+| Pain Classification | Combines four tests into one classification, with the TIDS recovery outlook beside it | 2 intake questions + 5 tests | Hub card |
 | Sensory Profile (briefSLANSS) | Neuropathic pain features | 4 | Inside Pain Classification only |
 | Anxiety & Depression (PHQ-4) | Anxiety and depression | 4 | Inside Pain Classification only |
 
@@ -30,7 +31,7 @@ Every assessment follows the same pattern: a short intake, the questionnaire, th
 **Three ways to supply a result** (Pain Classification only):
 
 1. **Take the test** on screen.
-2. **Manual entry**: type the sub-scores from a paper test already scored by hand.
+2. **Manual entry**: type the sub-scores from a paper test already scored by hand. Each box shows its allowed range, for example (0–8). A score outside that range, or a decimal, is outlined in red with a short message under the box ("Enter a score from 0 to 8." or "Enter a whole number."). The test does not count as complete until it is fixed. The rule is `fieldError` in `src/assessments/pain-classification/config.ts`.
 3. **Upload completed tests**: a filled PDF, a scan, or phone photos of the printed answer sheets. The app reads the marks and asks a person to confirm them (see *Uploading completed tests*).
 
 **Patient data.** All answers, names and scores are held in the browser's session storage for the current tab only. They are cleared when the user leaves an assessment (for example, back to the hub), which suits shared clinic computers. No server or database exists.
@@ -116,30 +117,72 @@ PHQ-4 sums four 0–3 ratings (0–12) and reports the standard four severity ba
 | 6–8 | Moderate psychological distress |
 | 9–12 | Severe psychological distress |
 
+## Injury Distress (TIDS)
+
+The Traumatic Injuries Distress Scale (TIDS) measures distress in the first weeks after a musculoskeletal injury, such as a fall or a car crash. Its total predicts how likely a person is to recover over the next 6 to 12 months. It is meant to be given 2 days to 4 weeks after the injury. Source: D. M. Walton, *The Traumatic Injuries Distress Scale* user's guide, version V12132022, free to use under a Creative Commons non-commercial licence (CC BY-NC-SA 4.0).
+
+**Workflow**
+
+1. Hub → *Injury Distress*. There is no role question; the survey opens directly. It is also step 5 of Pain Classification.
+2. Twelve symptoms "since your injury", each rated Never (0), Occasionally (1), Often (2). An optional comment box follows.
+3. Results page: the total, a coloured verdict card, the **recovery outlook** (below), and the PDF download.
+
+**Scoring logic** (`src/assessments/tids/scoring.ts`)
+
+- Total = sum of the 12 ratings (0–24).
+- Three *subscales* (parts of the total) point to what is driving the risk:
+
+| Subscale | Items | Range | Flagged at | Suggested focus |
+| --- | --- | --- | --- | --- |
+| Uncontrolled Pain | 2, 3, 6, 8 | 0–8 | 3 or more | Symptom control |
+| Negative Affect | 1, 7, 9, 10, 11, 12 | 0–12 | 3 or more | Managing negative mood |
+| Intrusion / Hyperarousal | 4, 5 | 0–4 | 1 or more | Anxiety and post-traumatic stress symptoms |
+
+- The total falls in one of three bands, taken from the guide's decision tree:
+
+| Total | Zone on the bar | Band (decision tree) |
+| --- | --- | --- |
+| 0–3 | Recovery likely | Recovery predicted |
+| 4–10 | Uncertain | Moderate or unknown risk (more workup) |
+| 11–24 | Recovery unlikely | Minimal or no recovery predicted |
+
+The report does not show the study's percentages (for example, the share of people scoring 3 or less who recovered). Those figures show how well the cut scores worked in the validation study, not one patient's chances. Readers who want them can follow the reference note under the outlook (see below).
+
+- The subscale flags apply only in the moderate and high bands, as in the decision tree. In the low band the pathway stops at "Recovery predicted". This rule is `SUBSCALES_CHECKED` in `src/assessments/tids/scoring.ts`. *To confirm with the PI:* the guide's text says the subscales are used only "when no or limited recovery is predicted" (11 or more), while its tree also includes 4–10; the app follows the tree.
+
+**Recovery outlook (what the results show).** The same picture appears on the TIDS results page, the Pain Classification results and both PDF reports:
+
+1. A **zoned score bar**: 0–24 split into the three zones, with a marker at the patient's total. Under the bar, each zone shows its name and range (the patient's zone in bold). The band's conclusion is not repeated there: it is already on the score card's pill and in the pathway.
+2. A **decision pathway**: the guide's decision tree redrawn, with the patient's route highlighted (total → band → subscales → focus). The connecting lines branch like the guide's tree: from the total down to the patient's band, then from that band to each flagged subscale. If no subscale is flagged, or the score is in the low band, the route stops at the band. On phones the boxes stack into one column, so a plain line joins the steps instead. Each subscale shows its score, its cutoff, and the suggested focus when flagged.
+
+The bar and the pathway are drawn by `src/components/results/RecoveryOutlook.svelte` and `RecoveryPathway.svelte` on screen, and by `src/lib/pdf/outlook.ts` in the PDFs. Both read the bands and cutoffs from `tids/scoring.ts`.
+
+**Reference note.** Under the pathway, a small muted note gives a short Vancouver-style reference (the citation style most medical journals use) to the cut-score paper: "Walton DM, et al. PLoS One. 2021;16(3):e0248745." It is followed by the paper's DOI (a permanent link, clickable on screen) and the licence credit "TIDS © David M. Walton, CC BY-NC-SA 4.0.", which the licence requires. The text is `reference` in `TIDS_OUTLOOK` (`src/assessments/tids/definition.ts`).
+
 ## Pain Classification
 
-Pain Classification feeds five scores from the four tests into a statistical model and assigns one of four pain categories, with a probability for each. Only the acute pathway is built.
+Pain Classification feeds five scores from four tests into a statistical model and assigns one of four pain categories, with a probability for each. A fifth test, Injury Distress (TIDS), is required too. It is shown beside the classification as a recovery outlook and does not change it. Only the acute pathway is built.
 
 **Workflow**
 
 1. Hub → *Pain Classification Assessment* → choose **acute** or **chronic** pain. Chronic currently shows a "needs additional configuration" message and stops.
 2. Choose **patient** or **healthcare professional**. The two roles then take different routes (diagram below).
-3. **Patient route:** the four tests one per page, in the order Symptom Index → Sensory Profile → Body Awareness → Anxiety & Depression, with Previous/Next. Then a review page lists their answers (no scores or classification), with Edit links and a PDF of the answers to hand to the clinician. A "Download all tests" button gives a single fillable PDF at any point.
-4. **Professional route:** a collection page with one card per test. Each card is completed by taking the test in a pop-up, typing the sub-scores, or uploading completed tests. Each card also has an optional comment. *See results* unlocks once all four are complete.
-5. **Results (professional):** the predicted category, the probability of each category, the inputs and comments used, the MSI charts, and a PDF download.
+3. **Patient route:** the five tests one per page, in the order Symptom Index → Sensory Profile → Body Awareness → Anxiety & Depression → Injury Distress, with Previous/Next. Then a review page lists their answers (no scores or classification), with Edit links and a PDF of the answers to hand to the clinician. A "Download all tests" button gives a single fillable PDF at any point.
+4. **Professional route:** a collection page with one card per test. Each card is completed by taking the test in a pop-up, typing the sub-scores, or uploading completed tests. Each card also has an optional comment. For Injury Distress, the typed scores are its three subscales; the app adds them up for the total. *See results* unlocks once all five are complete.
+5. **Results (professional):** the predicted category, the probability of each category, the TIDS recovery outlook, the MSI charts, the inputs and comments used, and a PDF download.
 
 ```mermaid
 flowchart TD
     A[Pain Classification] --> B{Acute or chronic?}
     B -- chronic --> C[Chronic: not built yet]
     B -- acute --> D{Patient or professional?}
-    D -- patient --> E["Four tests, one per page<br/>MSI, SLANSS, FreBAQ, PHQ-4"]
-    E -- all four answered --> F["Review own answers<br/>No scores shown; PDF of answers"]
+    D -- patient --> E["Five tests, one per page<br/>MSI, SLANSS, FreBAQ, PHQ-4, TIDS"]
+    E -- all five answered --> F["Review own answers<br/>No scores shown; PDF of answers"]
     D -- professional --> G["Collection page<br/>Per test: take it, type scores, or upload"]
-    G -- all four complete --> H["Classification results<br/>Category, probabilities, PDF report"]
+    G -- all five complete --> H["Classification results<br/>Category, probabilities,<br/>TIDS recovery outlook, PDF report"]
 ```
 
-Both routes use the same four tests and the same stored answers; only professionals ever see a score.
+Both routes use the same five tests and the same stored answers; only professionals ever see a score.
 
 **Scoring logic** (`pain-classification/scoring.ts`, ported from the "more stable model" workbook)
 
@@ -167,7 +210,7 @@ P(k) = \frac{e^{s_k}}{\sum_j e^{s_j}}, \quad s_k = b_{k,0} + b_{k,1} z_{somatic}
 | Central/Complex | −6.2004 | 0.4973 | 1.8317 | 0.3153 | 1.5179 | 5.1043 |
 | Neurosensory-Dominant | 1.1506 | −0.1121 | 0.3054 | 0.9159 | 2.2977 | −1.9504 |
 
-The workbook also contains TIDS and Brief PCS tables. The model does not use them, so the app omits them.
+The workbook also contains TIDS and Brief PCS tables. The model does not use them, so the app leaves them out of the calculation. TIDS is still collected and reported beside the result (see *Injury Distress (TIDS)*).
 
 ## Uploading completed tests
 
@@ -182,7 +225,7 @@ On the professional collection page, a completed packet can be uploaded instead 
 
 **Steps for a scan or photo**
 
-1. **Match each page to a test.** A photo does not say which test it is, so the app reads the page against all four answer sheets and pre-selects the best fit. The reviewer can change it or skip the page.
+1. **Match each page to a test.** A photo does not say which test it is, so the app reads the page against every answer sheet and pre-selects the best fit. The reviewer can change it or skip the page.
 2. **Read the bubbles.** A clearly filled bubble is pre-filled. Blank questions, or questions with two marks, are flagged rather than guessed.
 3. **Read the FreBAQ body area.** The handwritten body part is read by a small handwriting-recognition model that runs on the device. If the writer scribbled over a mistake, the scribble is removed first; if the scribble covers the word, the field is left for the reviewer to type. The comment boxes are not read automatically; they are flagged for typing.
 4. **Confirm.** Each test opens in its normal survey, pre-filled, with the scanned image alongside. The reviewer corrects anything and saves. If that test already had answers, the app warns before replacing them.
@@ -191,8 +234,9 @@ On the professional collection page, a completed packet can be uploaded instead 
 
 ## Open items for the PI
 
-Four decisions are still open.
+Five decisions are still open.
 
+- [ ] **TIDS band for a total of 10.** The TIDS guide's text gives the moderate band as 4–9 and the high band as 11 or more, which leaves 10 in neither. Its decision tree says 4–10. The app follows the tree, so 10 is moderate. It is set by `BANDS` in `src/assessments/tids/scoring.ts`.
 - [ ] **FreBAQ cutoff.** Confirm 12 or more as the "elevated" highlight, or supply a validated cutoff. It is set by `ELEVATED_CUTOFF` in `src/assessments/frebaq/scoring.ts`.
 - [ ] **briefSLANSS cutoff.** Confirm a total above 2 as "predominantly neuropathic". It is set by `NEUROPATHIC_CUTOFF` in `src/assessments/briefslanss/scoring.ts`, which also sets the results colour.
 - [ ] **Chronic pathway.** Decide the chronic-pain tests and model. Choosing *chronic* at intake currently stops with a placeholder message.
@@ -208,7 +252,7 @@ These are technical, not clinical, and none blocks using the site.
 
 ## Adding a questionnaire
 
-Each single-score questionnaire (Sensory Profile, Body Awareness, Anxiety & Depression) has a *definition* file, `src/assessments/<name>/definition.ts`. It gathers the questionnaire's questions, answer options, scoring, printable answer sheet and PDF report text in one place. The site builds each questionnaire's survey page, results page, report, patient review and Pain Classification card from these definitions.
+Each single-score questionnaire (Sensory Profile, Body Awareness, Anxiety & Depression, Injury Distress) has a *definition* file, `src/assessments/<name>/definition.ts`. It gathers the questionnaire's questions, answer options, scoring, printable answer sheet and PDF report text in one place. The site builds each questionnaire's survey page, results page, report, patient review and Pain Classification card from these definitions.
 
 A new questionnaire of this kind therefore needs four files in its own folder (questions, scoring, answer sheet and definition), plus two list entries: one in `screeners.ts` and one in `registry.ts` for its name and hub card. The steps are in the README under "Adding a screener". Automated checks then confirm the pieces agree, for example that the printed sheet has one row per question.
 

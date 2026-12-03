@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 PATH (Pain Assessment Tools Hub): a static Astro + Svelte site of validated pain
-and symptom questionnaires (MSI, FreBAQ, Brief S-LANSS, PHQ-4, Pain
+and symptom questionnaires (MSI, FreBAQ, Brief S-LANSS, PHQ-4, TIDS, Pain
 Classification). It is deployed to Cloudflare Pages. All scoring runs in the
 browser. See README.md for the full picture.
 

@@ -1,11 +1,20 @@
 /**
- * Shared shape for the single-total screeners (PHQ-4, Brief S-LANSS, FreBAQ).
+ * Shared shape for the single-total screeners (PHQ-4, Brief S-LANSS, FreBAQ,
+ * TIDS): the `ScreenerDefinition` each `<tool>/definition.ts` builds, plus the
+ * helpers they all use (`sumItems`, `commentsOf`, `SCREENING_DISCLAIMER`).
+ * Which screeners the app actually runs is the list in `screeners.ts`.
+ *
+ * A definition can carry optional extras: a "most bothersome area" field
+ * (`areaField`, FreBAQ) and a recovery outlook (`outlook`, TIDS), whose
+ * results then include `subscales`.
  *
  * Each screener's `scoring.ts` is the single source of truth for its clinical
- * constants — maximum score, cutoffs, band labels — and exposes them through a
- * `ScreenerScoring` object. The results view, the PDF report and the Pain
- * Classification composite all read from there rather than keeping their own
- * copies, so changing a cutoff is a one-line edit.
+ * constants and rules — maximum score, cutoffs, band labels, colour tone and,
+ * for TIDS, which bands check the subscales — and exposes them through a
+ * `ScreenerScoring` object (and, for TIDS, the constants its outlook is built
+ * from). The results view, the PDF report and the Pain Classification
+ * composite all read from there rather than keeping their own copies, so
+ * changing a cutoff is a one-line edit.
  */
 import type { OmrTemplate } from './omr/types';
 
@@ -30,6 +39,58 @@ export interface ScreenerResult {
   total_score: number;
   interpretation: string;
   comments: string;
+  /** Subscale scores by key, for screeners with an `outlook` (TIDS). */
+  subscales?: Record<string, number>;
+}
+
+/** One subscale of a screener's outlook, e.g. TIDS "Uncontrolled Pain". */
+export interface OutlookSubscale {
+  key: string;
+  label: string;
+  max: number;
+  /** A score at or above this is flagged. */
+  cutoff: number;
+  /** What a flagged subscale suggests, e.g. the treatment focus. */
+  focus: string;
+}
+
+/** One band of the total on the outlook bar, lowest first. */
+export interface OutlookBand {
+  key: string;
+  /** Inclusive score range. */
+  min: number;
+  max: number;
+  /** Short zone name shown under the bar, e.g. "Recovery likely". */
+  zone: string;
+  /** The conclusion for this band, e.g. "Recovery predicted". */
+  label: string;
+  tone: Tone;
+  /** True when the decision pathway goes on to check the subscales. */
+  checksSubscales: boolean;
+}
+
+/**
+ * A prognostic outlook drawn as a zoned bar plus a decision pathway: which
+ * band the total falls in and which subscales are flagged. Used by TIDS;
+ * built from its scoring.ts.
+ */
+export interface ScreenerOutlook {
+  /** Section heading, e.g. "Recovery outlook". */
+  heading: string;
+  bands: readonly OutlookBand[];
+  subscales: readonly OutlookSubscale[];
+  /** Small note under the outlook: the paper behind it and the licence. */
+  reference: OutlookReference;
+}
+
+/** A short Vancouver-style reference (first author "et al.") plus its DOI. */
+export interface OutlookReference {
+  /** e.g. "Walton DM, et al. PLoS One. 2021;16(3):e0248745." */
+  text: string;
+  /** Digital Object Identifier, without "https://doi.org/". Linked on screen. */
+  doi: string;
+  /** Copyright and licence credit, e.g. "TIDS © David M. Walton, CC BY-NC-SA 4.0." */
+  licence?: string;
 }
 
 export interface ScreenerScoring {
@@ -99,6 +160,11 @@ export interface ScreenerDefinition {
     /** Start of the downloaded file name (before patient name and date). */
     filenamePrefix: string;
   };
+  /**
+   * A recovery outlook (risk bands and subscales) shown under
+   * the score and in the PDF (TIDS). Its result carries `subscales`.
+   */
+  outlook?: ScreenerOutlook;
   /**
    * A free-text "most bothersome area" asked before the items (FreBAQ). Its
    * value is stored as `bothersome_area` and woven into the item wording.
