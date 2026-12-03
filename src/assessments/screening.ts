@@ -1,11 +1,20 @@
 /**
- * Shared shape for the single-total screeners (PHQ-4, Brief S-LANSS, FreBAQ).
+ * Shared shape for the single-total screeners (PHQ-4, Brief S-LANSS, FreBAQ,
+ * TIDS): the `ScreenerDefinition` each `<tool>/definition.ts` builds, plus the
+ * helpers they all use (`sumItems`, `commentsOf`, `SCREENING_DISCLAIMER`).
+ * Which screeners the app actually runs is the list in `screeners.ts`.
+ *
+ * A definition can carry optional extras: a "most bothersome area" field
+ * (`areaField`, FreBAQ) and a recovery outlook (`outlook`, TIDS), whose
+ * results then include `subscales`.
  *
  * Each screener's `scoring.ts` is the single source of truth for its clinical
- * constants — maximum score, cutoffs, band labels — and exposes them through a
- * `ScreenerScoring` object. The results view, the PDF report and the Pain
- * Classification composite all read from there rather than keeping their own
- * copies, so changing a cutoff is a one-line edit.
+ * constants and rules — maximum score, cutoffs, band labels, colour tone and,
+ * for TIDS, which bands check the subscales — and exposes them through a
+ * `ScreenerScoring` object (and, for TIDS, the constants its outlook is built
+ * from). The results view, the PDF report and the Pain Classification
+ * composite all read from there rather than keeping their own copies, so
+ * changing a cutoff is a one-line edit.
  */
 import type { OmrTemplate } from './omr/types';
 
