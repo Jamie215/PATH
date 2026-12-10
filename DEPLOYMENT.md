@@ -31,6 +31,14 @@ recognition stops working after Hugging Face changes its download hosts, the
 browser console shows a CSP error naming the blocked host — add it to
 `HUGGING_FACE` in `astro.config.mjs`.
 
+## Search engines
+
+The site asks search engines not to list it: `public/_headers` sends
+`X-Robots-Tag: noindex, nofollow` on every page, and `public/robots.txt`
+tells crawlers to stay out. This is a request, not a lock. Anyone with the
+link can still open the site. To limit who can open it, put Cloudflare
+Access in front of it (Zero Trust → Access → Applications).
+
 ## Before pushing
 
 Cloudflare only runs the build. Type errors and failing tests are caught by

@@ -1,0 +1,4 @@
+# Keep search engines from crawling or listing this site.
+# This is a request, not a lock: see DEPLOYMENT.md for real access control.
+User-agent: *
+Disallow: /
