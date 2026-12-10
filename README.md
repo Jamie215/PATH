@@ -154,8 +154,9 @@ the tokens; don't hard-code colors in components.
 
 ## Deployment
 
-Pushes to `main` deploy automatically to Cloudflare Pages. See
-`DEPLOYMENT.md`.
+Pushes to `main` deploy automatically to Cloudflare Pages. The deployed site
+asks for a shared password and is hidden from search engines. See
+`DEPLOYMENT.md`, including how to set the password.
 
 ## Hand-off
 

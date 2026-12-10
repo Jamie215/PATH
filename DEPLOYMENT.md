@@ -31,6 +31,51 @@ recognition stops working after Hugging Face changes its download hosts, the
 browser console shows a CSP error naming the blocked host — add it to
 `HUGGING_FACE` in `astro.config.mjs`.
 
+## Search engines
+
+The site asks search engines not to list it: `public/_headers` sends
+`X-Robots-Tag: noindex, nofollow` on every page, and `public/robots.txt`
+tells crawlers to stay out. This is a request, not a lock. Anyone with the
+link can still open the site. The site password (next section) is what
+actually keeps people out.
+
+## Site password
+
+Every page and file asks for a password before it loads. The browser shows
+its own login popup. Users can type anything as the username; only the
+password is checked. This is done by a small Cloudflare Pages Function,
+`functions/_middleware.ts`, using the check in `src/lib/site-auth.ts`.
+
+**If no password is set, nobody can open the site.** It shows "This site is
+not available." This is deliberate: a missing setting should never leave the
+site open. So set the password *before* this change reaches `main`.
+
+### Setting or changing the password
+
+1. In Cloudflare: **Workers & Pages** → the PATH project → **Settings** →
+   **Variables and Secrets** → **Add**.
+2. Type: **Secret**. Name: `SITE_PASSWORD`. Value: the password. Choose a
+   long one, for example four unrelated words.
+3. Add it for **Production**, and again for **Preview** so branch preview
+   copies are protected too.
+4. A new password only takes effect on the next deployment. Go to
+   **Deployments**, open the latest one's **⋯** menu, and choose
+   **Retry deployment**.
+
+To remove someone's access, change the password and tell everyone who should
+still have it. There is one shared password, so there is no way to lock out
+a single person.
+
+### Things to know
+
+- **Signing out:** the browser remembers the password until it is fully
+  closed. On a shared clinic computer, quit the browser when done.
+- **Local development:** `npm run dev` and `npm run preview` do not ask for
+  the password; only Cloudflare runs the function. To try it locally, run
+  `npx wrangler pages dev dist --binding SITE_PASSWORD=test` after a build.
+- **Patient data is unaffected.** The password check sees only the login,
+  never questionnaire answers, which stay in the browser.
+
 ## Before pushing
 
 Cloudflare only runs the build. Type errors and failing tests are caught by

@@ -13,6 +13,7 @@ browser. See README.md for the full picture.
 - `src/components/`: Svelte UI (shared `survey/`, `results/`; composite pages in `pain-classification/`)
 - `src/lib/`: storage and key names (`storage.ts`), page URLs (`routes.ts`), session clearing, charts, `pdf/` (results reports; shared layout in `report-kit.ts`), `omr/` (printing answer sheets in `sheet.ts`, reading uploaded ones)
 - `src/pages/`: file-based routes; `[screener]/` builds every screener's survey and results pages
+- `functions/_middleware.ts`: Cloudflare Pages Function that asks for the site password (logic and tests in `src/lib/site-auth.ts`). Every file in `functions/` becomes a route, so keep tests out of it
 - `e2e/`: Playwright browser smoke tests (`*.e2e.ts`)
 - `src/styles/global.css`: design tokens
 - `scripts/`: `copy-ort.mjs` (runs before dev/build), `fetch-icons.mjs` + `icons.json`
