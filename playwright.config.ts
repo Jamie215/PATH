@@ -26,5 +26,13 @@ export default defineConfig({
     command: `npm run preview -- --port ${PORT}`,
     url: `http://localhost:${PORT}/`,
     reuseExistingServer: !process.env.CI,
+    // When Astro detects an AI coding agent, `astro preview` starts the
+    // server in the background and exits at once, which Playwright reads as
+    // "exited early". This variable makes Astro skip that detection and run
+    // in the foreground. It is internal to Astro, not documented: if a future
+    // Astro renames it, these tests fail that same way under an agent, and
+    // the check in node_modules/astro/dist/cli/preview/index.js shows the new
+    // name. It has no effect in CI or a normal terminal.
+    env: { ASTRO_PREVIEW_BACKGROUND: '1' },
   },
 });
