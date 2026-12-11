@@ -51,6 +51,11 @@ npm run test:e2e                             # browser tests against dist/; CI r
   work on a branch.
 - **Docs** are Markdown only. Don't add `.docx` or other generated copies.
 
+## Hooks and permissions (`.claude/settings.json`)
+
+- `.claude/hooks/guard-bash.sh` blocks `git push` to `main` (or while on `main`). If it blocks a command, push a branch instead.
+- The test, check and build commands above run without a permission prompt.
+
 ## Skills (`.claude/skills/`)
 
 - `add-screener`: the checklist for adding a questionnaire (README "Adding a screener").
