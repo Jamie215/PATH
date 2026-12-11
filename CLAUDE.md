@@ -50,3 +50,7 @@ npm run test:e2e                             # browser tests against dist/; CI r
 - **Deploys:** pushing to `main` deploys to production. Never push to `main`;
   work on a branch.
 - **Docs** are Markdown only. Don't add `.docx` or other generated copies.
+
+## Skills (`.claude/skills/`)
+
+- `add-screener`: the checklist for adding a questionnaire (README "Adding a screener").
