@@ -8,6 +8,8 @@
     value: T;
     title: string;
     description?: string;
+    /** Short tag beside the title, e.g. "Coming soon". */
+    badge?: string;
   }
 
   interface Props {
@@ -33,7 +35,10 @@
         class:choice--selected={value === opt.value}
         onclick={() => onSelect(opt.value)}
       >
-        <span class="choice__title">{opt.title}</span>
+        <span class="choice__title">
+          {opt.title}
+          {#if opt.badge}<span class="choice__badge">{opt.badge}</span>{/if}
+        </span>
         {#if opt.description}
           <span class="choice__desc">{opt.description}</span>
         {/if}
@@ -89,6 +94,17 @@
     font-weight: 600;
     color: var(--color-primary);
     font-size: 1rem;
+  }
+
+  .choice__badge {
+    margin-left: var(--space-2);
+    padding: 2px var(--space-2);
+    border-radius: 999px;
+    background: var(--color-border);
+    color: var(--color-text-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    vertical-align: middle;
   }
 
   .choice__desc {

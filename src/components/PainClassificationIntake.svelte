@@ -43,15 +43,15 @@
   <h1 class="intake__heading">Pain Classification</h1>
   <p class="intake__lede">
     A composite assessment that combines the Symptom Index, Sensory Profile,
-    Body Awareness and Anxiety &amp; Depression assessments to classify a pain
-    presentation.
+    Body Awareness, Anxiety &amp; Depression and Injury Distress assessments to
+    classify a pain presentation.
   </p>
 
   <ChoiceGroup
     question="What type of pain are you assessing?"
     options={[
-      { value: 'acute', title: 'Acute', description: 'Recent-onset pain. Ready to assess.' },
-      { value: 'chronic', title: 'Chronic', description: 'Persistent pain. Additional configuration coming soon.' },
+      { value: 'acute', title: 'Acute', description: 'Recent-onset pain.' },
+      { value: 'chronic', title: 'Chronic', badge: 'Coming soon', description: 'Persistent pain. Not available yet.' },
     ]}
     value={painType}
     onSelect={choosePainType}
