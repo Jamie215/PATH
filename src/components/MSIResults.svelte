@@ -11,7 +11,6 @@
    *
    */
   import { onMount } from 'svelte';
-  import AssessmentDate from './AssessmentDate.svelte';
   import ResultsHeader from './results/ResultsHeader.svelte';
   import ResultsActions from './results/ResultsActions.svelte';
   import { get as storeGet, keys } from '../lib/storage';
@@ -100,7 +99,6 @@
 
 {#if loaded && result && role}
   <div class="results">
-    <AssessmentDate />
     <!-- Patient name -->
     <ResultsHeader {name} {pdf} onDownload={downloadPDF} />
 

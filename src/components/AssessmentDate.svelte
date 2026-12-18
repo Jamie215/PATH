@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * Right-aligned "Assessment date" stamp for results pages.
+   * One-line "Assessment date" stamp, shown above the patient name on results pages.
    *
    * Shows the date the results are generated (i.e. when the assessment was
    * completed and viewed). Rendered client-side so it reflects the local date.
@@ -13,30 +13,18 @@
 </script>
 
 <p class="assessment-date">
-  <span class="assessment-date__label">Assessment date</span>
+  <span class="assessment-date__label">Assessment date:</span>
   <span class="assessment-date__value">{date}</span>
 </p>
 
 <style>
   .assessment-date {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 2px;
-    margin: 0;
-    text-align: right;
-  }
-
-  .assessment-date__label {
-    font-size: 0.8rem;
-    color: var(--color-text-subtle);
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
+    margin: 0 0 var(--space-4) 0;
+    font-size: 0.95rem;
+    color: var(--color-text-muted);
   }
 
   .assessment-date__value {
-    font-size: 0.95rem;
-    color: var(--color-text-muted);
     font-weight: 500;
   }
 </style>

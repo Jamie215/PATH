@@ -8,7 +8,6 @@
    * come from the screener's definition — nothing clinical is defined here.
    */
   import { onMount, untrack } from 'svelte';
-  import AssessmentDate from '../AssessmentDate.svelte';
   import ResultsHeader from './ResultsHeader.svelte';
   import ResultsActions from './ResultsActions.svelte';
   import OutlookSection from './OutlookSection.svelte';
@@ -62,7 +61,6 @@
 
 {#if loaded && result}
   <div class="results">
-    <AssessmentDate />
     <ResultsHeader {name} {pdf} onDownload={downloadPDF} />
 
     {#if bothersomeArea}
@@ -74,7 +72,6 @@
 
     <section aria-labelledby="summary-heading">
       <h2 id="summary-heading" class="section-heading">Score</h2>
-      <p class="section-sub">Assessment score based on response</p>
       <div class="score-card score-card--{tone}">
         <p class="score-card__number">
           <span class="score-card__value">{result.total_score}</span>
