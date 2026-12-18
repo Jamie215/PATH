@@ -61,4 +61,11 @@
     max-width: 420px;
     aspect-ratio: 1 / 1;
   }
+
+  /* Give the radar's edge labels more room on phones. */
+  @media (max-width: 520px) {
+    .chart-figure {
+      padding: var(--space-3) var(--space-2);
+    }
+  }
 </style>
