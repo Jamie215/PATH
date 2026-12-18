@@ -129,6 +129,6 @@
   });
 </script>
 
-<ChartFigure caption="Per-symptom Radar Plot" description="Radar chart showing severity scores for each of the ten MSI symptoms" variant="radar">
+<ChartFigure caption="Score for each symptom" description="Radar chart showing severity scores for each of the ten MSI symptoms" variant="radar">
   <canvas bind:this={canvas} id={canvasId}></canvas>
 </ChartFigure>

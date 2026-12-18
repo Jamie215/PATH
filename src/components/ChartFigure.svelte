@@ -52,9 +52,11 @@
     width: 100%;
   }
 
+  /* Centre the bar chart in the space left when its card is stretched to
+     the radar card's height, instead of leaving a gap underneath. */
   .chart-figure__canvas--bar {
     height: 200px;
-    margin-top: var(--space-5);
+    margin: auto 0;
   }
 
   .chart-figure__canvas--radar {

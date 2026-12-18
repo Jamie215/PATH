@@ -77,7 +77,7 @@
   }
 
   function pct(value: number, max: number): string {
-    return `${Math.round((value / max) * 100)}%`;
+    return `${Math.round((value / max) * 100)}% of max`;
   }
 
   function fmt(n: number, decimals: 0 | 1): string {
@@ -154,12 +154,6 @@
       </section>
     {/if}
 
-    <!-- Comments -->
-    <section class="comments-section" aria-labelledby="comments-heading">
-      <h2 id="comments-heading" class="section-heading">Other comments</h2>
-      <p class="comments-body">{result.comments}</p>
-    </section>
-
     <!-- Charts -->
     <section class="charts" aria-labelledby="charts-heading">
       <h2 id="charts-heading" class="section-heading">Charts</h2>
@@ -175,6 +169,12 @@
           canvasId={RADAR_CANVAS_ID}
         />
       </div>
+    </section>
+
+    <!-- Comments -->
+    <section class="comments-section" aria-labelledby="comments-heading">
+      <h2 id="comments-heading" class="section-heading">Other comments</h2>
+      <p class="comments-body">{result.comments}</p>
     </section>
 
     <!-- Actions -->
