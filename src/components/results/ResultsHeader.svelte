@@ -1,10 +1,11 @@
 <script lang="ts">
   /**
-   * "Patient name / ID" field + "Download results" button shared by every
+   * Assessment date, "Patient name / ID" field and "Download results" button shared by every
    * results view. State lives in the `PatientNameField` / `PdfDownload`
    * controllers (lib/results.svelte.ts); the caller supplies the download.
    */
   import type { PatientNameField, PdfDownload } from '../../lib/results.svelte';
+  import AssessmentDate from '../AssessmentDate.svelte';
 
   interface Props {
     name: PatientNameField;
@@ -18,6 +19,7 @@
 </script>
 
 <section class="name-section" aria-labelledby="name-heading">
+  <AssessmentDate />
   <div class="name-row">
     <label id="name-heading" class="name-row__label" for="patient-name">Patient name / ID</label>
     <input

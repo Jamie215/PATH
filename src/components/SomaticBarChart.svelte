@@ -109,6 +109,6 @@
   });
 </script>
 
-<ChartFigure caption="Somatic vs Non-somatic Symptoms % Score" description="Horizontal diverging bar comparing somatic and non-somatic symptom totals" variant="bar">
+<ChartFigure caption="Somatic vs non-somatic symptoms (% of maximum)" description="Horizontal diverging bar comparing somatic and non-somatic symptom totals" variant="bar">
   <canvas bind:this={canvas} id={canvasId}></canvas>
 </ChartFigure>

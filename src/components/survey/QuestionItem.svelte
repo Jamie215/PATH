@@ -74,7 +74,7 @@
   }
 
   .question__num--flagged {
-    background: var(--color-warning);
+    background: var(--color-warning-text);
     color: var(--color-bg);
   }
 
@@ -103,7 +103,7 @@
     margin-top: var(--space-2);
     font-size: 0.8rem;
     font-weight: 600;
-    color: var(--color-warning);
+    color: var(--color-warning-text);
   }
 
   .question__flag .material-symbols-outlined {

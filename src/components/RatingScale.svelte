@@ -21,6 +21,15 @@
 
   let { label, options, value, onChange }: Props = $props();
 
+  /**
+   * Options sit in one row of equal-width buttons, so the scale reads left to
+   * right like the paper form. When labels are long (e.g. "More than half the
+   * days") they would be squeezed on a phone, so those scales stack into one
+   * column, still in order, on narrow screens.
+   */
+  const STACK_ABOVE_CHARS = 12;
+  const stackWhenNarrow = $derived(options.some((o) => o.label.length > STACK_ABOVE_CHARS));
+
   function handleKey(event: KeyboardEvent, currentValue: number): void {
     const idx = options.findIndex((o) => o.value === currentValue);
     if (idx === -1) return;
@@ -42,7 +51,8 @@
   }
 </script>
 
-<div class="rating" role="radiogroup" aria-label={label}>
+<div class="rating-wrap">
+<div class="rating" class:rating--stack-narrow={stackWhenNarrow} role="radiogroup" aria-label={label}>
   {#each options as opt (opt.value)}
     {@const selected = value === opt.value}
     <button
@@ -59,16 +69,27 @@
     </button>
   {/each}
 </div>
+</div>
 
 <style>
+  .rating-wrap {
+    container-type: inline-size;
+  }
+
   .rating {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
     gap: var(--space-2);
   }
 
+  @container (max-width: 520px) {
+    .rating--stack-narrow {
+      grid-auto-flow: row;
+    }
+  }
+
   .rating__option {
-    flex: 1 1 auto;
     min-width: 0;
     padding: var(--space-3) var(--space-3);
     background: var(--color-bg);

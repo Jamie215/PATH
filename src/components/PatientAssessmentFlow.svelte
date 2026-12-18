@@ -124,7 +124,7 @@
 {#snippet downloadButton()}
   <button
     type="button"
-    class="btn btn--next flow__download"
+    class="btn btn--secondary flow__download"
     onclick={downloadAll}
     disabled={sheets.busy}
   >
@@ -153,7 +153,7 @@
         <div
           class="flow__progress"
           role="progressbar"
-          aria-label={`Test ${step + 1} of ${total}`}
+          aria-label={`Test ${step + 1} of ${total}: ${child.shortName}`}
           aria-valuemin="1"
           aria-valuemax={total}
           aria-valuenow={step + 1}
@@ -163,6 +163,7 @@
               class="flow__step"
               class:flow__step--done={i < step}
               class:flow__step--current={i === step}
+              title={t.shortName}
             >
               <span class="flow__step-num">{i + 1}</span>
               <div class="flow__seg">
@@ -171,6 +172,7 @@
                   style:width={`${(i < step ? 1 : i === step ? surveyProgress : 0) * 100}%`}
                 ></div>
               </div>
+              <span class="flow__step-name" aria-hidden="true">{t.shortName}</span>
             </div>
           {/each}
         </div>
@@ -269,13 +271,29 @@
     align-items: center;
   }
 
-  /* One chapter: its number, then that test's segment fill. */
+  /* One chapter: its number, then that test's segment fill, with the test's
+     name underneath (hidden on phones, where it would not fit). */
   .flow__step {
     flex: 1 1 0;
     min-width: 0;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--space-1);
+  }
+
+  .flow__step-name {
+    flex-basis: 100%;
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .flow__step--current .flow__step-name {
+    color: var(--color-text);
+    font-weight: 600;
   }
 
   .flow__step-num {
@@ -333,6 +351,9 @@
   }
 
   @media (max-width: 560px) {
+    .flow__step-name {
+      display: none;
+    }
     .flow__intro {
       flex-direction: column;
       align-items: stretch;

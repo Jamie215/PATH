@@ -30,7 +30,7 @@
  * Closing the tab is already handled by sessionStorage itself.
  *
  * A second, explicit trigger: any element marked `data-clear-session` (e.g.
- * "Redo Assessment") clears on click, so restarting the *same* assessment
+ * "Redo assessment") clears on click, so restarting the *same* assessment
  * begins a fresh encounter even though it stays in-section.
  */
 import { clearAll } from './storage';
@@ -54,7 +54,7 @@ export function initSessionClear(): void {
     const current = sectionOf(window.location.pathname);
     if (current === '') {
       // The hub home is always a clean slate: landing here by any means — a
-      // link, the Back button, a hard refresh, or "Return to Home" — wipes
+      // link, the Back button, a hard refresh, or "Return to home" — wipes
       // any patient data left behind.
       clearAll();
     } else {
@@ -70,7 +70,7 @@ export function initSessionClear(): void {
     /* best-effort; private browsing / SSR fall through harmlessly */
   }
 
-  // Explicit clear for in-section restarts (e.g. "Redo Assessment").
+  // Explicit clear for in-section restarts (e.g. "Redo assessment").
   document.addEventListener('click', (event) => {
     const target = event.target;
     if (target instanceof Element && target.closest('[data-clear-session]')) {

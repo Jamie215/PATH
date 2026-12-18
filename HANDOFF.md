@@ -142,9 +142,11 @@ The Traumatic Injuries Distress Scale (TIDS) measures distress in the first week
 
 | Total | Zone on the bar | Band (decision tree) |
 | --- | --- | --- |
-| 0–3 | Recovery likely | Recovery predicted |
-| 4–10 | Uncertain | Moderate or unknown risk (more workup) |
-| 11–24 | Recovery unlikely | Minimal or no recovery predicted |
+| 0–3 | Recovery predicted | Recovery predicted |
+| 4–10 | Moderate or unknown risk | Moderate or unknown risk (more workup) |
+| 11–24 | Minimal or no recovery predicted | Minimal or no recovery predicted |
+
+The bar uses the guide's own band names, so the chip, the bar and the pathway all say the same thing. "(more workup)" is shown only on the pathway, as the next step. *To confirm with the PI:* whether the published paper words the bands differently.
 
 The report does not show the study's percentages (for example, the share of people scoring 3 or less who recovered). Those figures show how well the cut scores worked in the validation study, not one patient's chances. Readers who want them can follow the reference note under the outlook (see below).
 

@@ -11,7 +11,6 @@
    * Guards: if any child is missing data, redirects back to the collection page.
    */
   import { onMount } from 'svelte';
-  import AssessmentDate from './AssessmentDate.svelte';
   import ResultsHeader from './results/ResultsHeader.svelte';
   import ResultsActions from './results/ResultsActions.svelte';
   import SomaticBarChart from './SomaticBarChart.svelte';
@@ -132,10 +131,6 @@
 
 {#if loaded && result}
   <section class="results">
-    <div class="results__topbar">
-      <AssessmentDate />
-    </div>
-
     <div class="results__name">
       <ResultsHeader {name} {pdf} onDownload={downloadPDF} />
     </div>
@@ -218,17 +213,11 @@
       {/each}
     </ul>
 
-    <ResultsActions redoHref={PAIN_CLASSIFICATION.intake} error={pdf.error} />
+    <ResultsActions redoHref={PAIN_CLASSIFICATION.intake} editHref={PAIN_CLASSIFICATION.acute} error={pdf.error} />
   </section>
 {/if}
 
 <style>
-  .results__topbar {
-    display: flex;
-    justify-content: flex-end;
-    margin-bottom: var(--space-5);
-  }
-
   .results__headline {
     padding: var(--space-6);
     border-radius: var(--radius-lg);

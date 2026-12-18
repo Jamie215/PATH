@@ -156,7 +156,7 @@
     {/each}
 
     <div class="review__home">
-      <a href="/" class="btn btn--secondary">Return to Home</a>
+      <a href="/" class="btn btn--secondary">Return to home</a>
     </div>
   </section>
 {/if}

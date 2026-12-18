@@ -60,7 +60,7 @@ export interface OutlookBand {
   /** Inclusive score range. */
   min: number;
   max: number;
-  /** Short zone name shown under the bar, e.g. "Recovery likely". */
+  /** Zone name shown under the bar, e.g. "Recovery predicted". */
   zone: string;
   /** The conclusion for this band, e.g. "Recovery predicted". */
   label: string;

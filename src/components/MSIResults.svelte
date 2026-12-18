@@ -11,11 +11,10 @@
    *
    */
   import { onMount } from 'svelte';
-  import AssessmentDate from './AssessmentDate.svelte';
   import ResultsHeader from './results/ResultsHeader.svelte';
   import ResultsActions from './results/ResultsActions.svelte';
   import { get as storeGet, keys } from '../lib/storage';
-  import { assessmentUrl } from '../lib/routes';
+  import { assessmentUrl, MSI_SURVEY } from '../lib/routes';
   import { PatientNameField, PdfDownload } from '../lib/results.svelte';
   import {
     MAX,
@@ -78,7 +77,7 @@
   }
 
   function pct(value: number, max: number): string {
-    return `${Math.round((value / max) * 100)}%`;
+    return `${Math.round((value / max) * 100)}% of max`;
   }
 
   function fmt(n: number, decimals: 0 | 1): string {
@@ -100,7 +99,6 @@
 
 {#if loaded && result && role}
   <div class="results">
-    <AssessmentDate />
     <!-- Patient name -->
     <ResultsHeader {name} {pdf} onDownload={downloadPDF} />
 
@@ -156,12 +154,6 @@
       </section>
     {/if}
 
-    <!-- Comments -->
-    <section class="comments-section" aria-labelledby="comments-heading">
-      <h2 id="comments-heading" class="section-heading">Other comments</h2>
-      <p class="comments-body">{result.comments}</p>
-    </section>
-
     <!-- Charts -->
     <section class="charts" aria-labelledby="charts-heading">
       <h2 id="charts-heading" class="section-heading">Charts</h2>
@@ -179,8 +171,14 @@
       </div>
     </section>
 
+    <!-- Comments -->
+    <section class="comments-section" aria-labelledby="comments-heading">
+      <h2 id="comments-heading" class="section-heading">Other comments</h2>
+      <p class="comments-body">{result.comments}</p>
+    </section>
+
     <!-- Actions -->
-    <ResultsActions redoHref={assessmentUrl('msi')} error={pdf.error} />
+    <ResultsActions redoHref={assessmentUrl('msi')} editHref={MSI_SURVEY} error={pdf.error} />
   </div>
 {/if}
 
@@ -297,7 +295,7 @@
 
   .verdict--unclear {
     background: color-mix(in srgb, var(--color-warning) 14%, transparent);
-    color: var(--color-warning);
+    color: var(--color-warning-text);
   }
 
   /* ----- Charts ----- */

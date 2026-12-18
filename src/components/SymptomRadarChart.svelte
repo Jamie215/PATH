@@ -30,30 +30,31 @@
   }
 
   /**
-   * Wrap a long axis label into 1-2 lines, choosing the word boundary
-   * closest to the middle of the string. Chart.js v4 renders an array
-   * of strings as a multi-line label.
+   * Wrap an axis label into lines of at most `maxChars` characters, breaking
+   * at spaces. Chart.js v4 renders an array of strings as a multi-line label.
    */
-  function wrapLabel(label: string, maxCharsPerLine = 18): string | string[] {
-    if (label.length <= maxCharsPerLine) return label;
-    const words = label.split(' ');
-    if (words.length === 1) return label;
-    let bestSplit = 1;
-    let bestMaxLen = Infinity;
-    for (let i = 1; i < words.length; i += 1) {
-      const left = words.slice(0, i).join(' ');
-      const right = words.slice(i).join(' ');
-      const maxLen = Math.max(left.length, right.length);
-      if (maxLen < bestMaxLen) {
-        bestMaxLen = maxLen;
-        bestSplit = i;
+  function wrapLabel(label: string, maxChars: number): string | string[] {
+    if (label.length <= maxChars) return label;
+    const lines: string[] = [];
+    let line = '';
+    for (const word of label.split(' ')) {
+      if (line && (line + ' ' + word).length > maxChars) {
+        lines.push(line);
+        line = word;
+      } else {
+        line = line ? `${line} ${word}` : word;
       }
     }
-    return [
-      words.slice(0, bestSplit).join(' '),
-      words.slice(bestSplit).join(' '),
-    ];
+    if (line) lines.push(line);
+    return lines;
   }
+
+  /**
+   * On a phone the canvas is narrow and the labels around the edge get cut
+   * off, so below this width the labels use a smaller font and shorter lines.
+   */
+  const NARROW_PX = 420;
+  const isNarrow = () => (chart?.width ?? canvas?.clientWidth ?? 600) < NARROW_PX;
 
   onMount(() => {
     if (!canvas) return;
@@ -89,6 +90,7 @@
       options: {
         responsive: true,
         maintainAspectRatio: false,
+        layout: { padding: 4 },
         scales: {
           r: {
             suggestedMin: 0,
@@ -103,9 +105,9 @@
             angleLines: { color: gridColor },
             pointLabels: {
               color: textColor,
-              font: { size: 11 },
-              padding: 8,
-              callback: (label: string) => wrapLabel(label),
+              font: () => ({ size: isNarrow() ? 9 : 11 }),
+              padding: 6,
+              callback: (label: string) => wrapLabel(label, isNarrow() ? 11 : 18),
             },
           },
         },
@@ -127,6 +129,6 @@
   });
 </script>
 
-<ChartFigure caption="Per-symptom Radar Plot" description="Radar chart showing severity scores for each of the ten MSI symptoms" variant="radar">
+<ChartFigure caption="Score for each symptom" description="Radar chart showing severity scores for each of the ten MSI symptoms" variant="radar">
   <canvas bind:this={canvas} id={canvasId}></canvas>
 </ChartFigure>

@@ -85,7 +85,7 @@
         placeholder={commentsDetected ? 'A comment was detected on the scan — transcribe it here if relevant' : 'Optional'}
       ></textarea>
       {#if commentsDetected}
-        <p class="field__hint">A comment was detected on the scanned sheet — transcribe it here if relevant (optional).</p>
+        <p class="field__hint field__hint--warn">A comment was detected on the scanned sheet — transcribe it here if relevant (optional).</p>
       {/if}
     </div>
 

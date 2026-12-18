@@ -52,13 +52,22 @@
     width: 100%;
   }
 
+  /* Centre the bar chart in the space left when its card is stretched to
+     the radar card's height, instead of leaving a gap underneath. */
   .chart-figure__canvas--bar {
     height: 200px;
-    margin-top: var(--space-5);
+    margin: auto 0;
   }
 
   .chart-figure__canvas--radar {
     max-width: 420px;
     aspect-ratio: 1 / 1;
+  }
+
+  /* Give the radar's edge labels more room on phones. */
+  @media (max-width: 520px) {
+    .chart-figure {
+      padding: var(--space-3) var(--space-2);
+    }
   }
 </style>

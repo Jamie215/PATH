@@ -118,6 +118,25 @@ test.describe('screeners', () => {
   }
 });
 
+test('Edit answers: results → survey keeps the saved answers', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/phq4/');
+  await answerAll(page, 1); // "Several days" on all four items: total 4
+  await page.getByRole('button', { name: 'See results' }).click();
+  await page.waitForURL('**/phq4/results/');
+  await expect(page.locator('.score-card__value')).toHaveText('4');
+
+  await page.getByRole('link', { name: 'Edit answers' }).click();
+  await page.waitForURL('**/phq4/');
+  await expect(page.locator('.rating [aria-checked=true]')).toHaveCount(4);
+  // Change one answer to the top option and resubmit: total 6.
+  await page.locator('.rating[role=radiogroup]').first().getByRole('radio').last().click();
+  await page.getByRole('button', { name: 'See results' }).click();
+  await page.waitForURL('**/phq4/results/');
+  await expect(page.locator('.score-card__value')).toHaveText('6');
+  expect(errors).toEqual([]);
+});
+
 test('Symptom Index: intake → survey → results with charts → PDF', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('/msi/');
@@ -158,7 +177,7 @@ test('Pain Classification, professional: manual scores → classification → PD
   await page.waitForURL('**/pain-classification/results/');
   await expect(page.locator('main')).toContainText('Mood-Dominant');
   await expect(page.locator('main')).toContainText('65.7%'); // TIDS does not change the model
-  await expect(page.locator('.scale__tick--active .scale__zone')).toHaveText('Uncertain');
+  await expect(page.locator('.scale__tick--active .scale__zone')).toHaveText('Moderate or unknown risk');
   await expect(page.locator('.sub--flag')).toHaveCount(3);
   await expect(page.locator('.outlook-section__ref')).toContainText('PLoS One. 2021');
   await expectPdf(page, /Download results/);
@@ -215,7 +234,7 @@ test('Pain Classification, professional: upload a filled PDF → confirm → cla
 
   await page.getByRole('button', { name: /See results/ }).click();
   await page.waitForURL('**/pain-classification/results/');
-  await expect(page.locator('.scale__tick--active .scale__zone')).toHaveText('Recovery likely'); // TIDS 0
+  await expect(page.locator('.scale__tick--active .scale__zone')).toHaveText('Recovery predicted'); // TIDS 0
   expect(errors).toEqual([]);
 });
 
