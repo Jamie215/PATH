@@ -39,6 +39,11 @@
     onArea,
   }: Props = $props();
   const id = $props.id();
+
+  // The comment box stays folded behind "Add comment" until it is wanted, so
+  // the five cards are shorter; it is open whenever a comment exists.
+  let commentOpen = $state(false);
+  const showComment = $derived(commentOpen || comment.trim().length > 0);
 </script>
 
 <div class="card" class:card--done={complete}>
@@ -74,6 +79,7 @@
       </label>
     {/if}
     <div class="card__fields">
+      <div class="card__scores">
       {#each child.manualFields as f (f.key)}
         {@const error = fieldError(f, values[f.key])}
         {@const errorId = `${id}-${f.key}-error`}
@@ -98,17 +104,26 @@
           {/if}
         </label>
       {/each}
+      </div>
 
-      <label class="field field--comment">
-        <span class="field__label">Comments (optional)</span>
-        <textarea
-          class="text-input field__textarea"
-          rows="2"
-          placeholder="Any notes about this assessment…"
-          value={comment}
-          oninput={(e) => onComment(e.currentTarget.value)}
-        ></textarea>
-      </label>
+      {#if showComment}
+        <label class="field field--comment">
+          <span class="field__label">Comments (optional)</span>
+          <!-- svelte-ignore a11y_autofocus -->
+          <textarea
+            class="text-input field__textarea"
+            rows="2"
+            placeholder="Any notes about this assessment…"
+            value={comment}
+            autofocus={commentOpen}
+            oninput={(e) => onComment(e.currentTarget.value)}
+          ></textarea>
+        </label>
+      {:else}
+        <button type="button" class="card__add-comment" onclick={() => (commentOpen = true)}>
+          <span aria-hidden="true">+</span> Add comment
+        </button>
+      {/if}
     </div>
   </div>
 </div>
@@ -220,6 +235,33 @@
     gap: var(--space-4);
     min-width: 0;
   }
+
+  /* Score boxes side by side, wrapping onto new lines on narrow screens. */
+  .card__scores {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4) var(--space-6);
+    align-items: flex-start;
+  }
+
+  .card__add-comment {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-1) 0;
+    background: none;
+    border: none;
+    color: var(--color-primary);
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .card__add-comment:hover {
+    text-decoration: underline;
+  }
+
 
   .field {
     display: flex;
