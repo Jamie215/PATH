@@ -8,7 +8,7 @@ const hubAssessments = assessments.filter((a) => !a.hideFromHub);
 ---
 <Base title="PATH" description="Pain Assessment Tools Hub — a collection of validated assessment tools." wide>
   <section class="picker" aria-labelledby="picker-heading">
-    <h1 id="picker-heading" class="picker__heading">Select the Tool You'd Like to Use</h1>
+    <h1 id="picker-heading" class="picker__heading">Choose a tool</h1>
 
     <ul class="picker__grid">
       {hubAssessments.map((a) => {
@@ -23,6 +23,12 @@ const hubAssessments = assessments.filter((a) => !a.hideFromHub);
               </span>
               <h2 class="tool-card__title">{a.title}</h2>
               <p class="tool-card__desc">{a.description}</p>
+              {a.estimatedMinutes && (
+                <p class="tool-card__time">
+                  <span class="material-symbols-outlined" aria-hidden="true">schedule</span>
+                  About {a.estimatedMinutes} min
+                </p>
+              )}
               {!isAvailable && (
                 <span class="tool-card__pill">Coming soon</span>
               )}
@@ -50,22 +56,20 @@ const hubAssessments = assessments.filter((a) => !a.hideFromHub);
     margin: 0 0 var(--space-7) 0;
   }
 
-  /* Centered wrapping grid: with a wide container, five fixed-width cards
-     wrap into two rows (3 + 2) so everything is visible without scrolling. */
+  /* Two equal columns, so four tools sit as a tidy 2 x 2 block instead of a
+     row of three with one card left over; one column on phones. */
   .picker__grid {
     list-style: none;
     margin: 0;
     padding: 0;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-5);
     width: 100%;
+    max-width: 720px;
   }
 
   .tool-card {
-    flex: 0 0 280px;
-    /* Drop the auto min-size so long content can't stretch the fixed width. */
     min-width: 0;
   }
 
@@ -81,8 +85,7 @@ const hubAssessments = assessments.filter((a) => !a.hideFromHub);
     color: var(--color-bg);
     border-radius: var(--radius-lg);
     border: none;
-    /* Fixed width (from .tool-card) + stretched height keeps every card the
-       same size; height equalizes to the tallest card via align-items. */
+    /* Fill the grid cell, so every card in a row is the same size. */
     width: 100%;
     height: 100%;
     min-height: 240px;
@@ -133,6 +136,18 @@ const hubAssessments = assessments.filter((a) => !a.hideFromHub);
     line-height: 1.4;
   }
 
+  .tool-card__time {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    margin: var(--space-1) 0 0 0;
+    font-size: 0.85rem;
+    color: color-mix(in srgb, var(--color-bg) 82%, transparent);
+  }
+  .tool-card__time .material-symbols-outlined {
+    font-size: 1.1rem;
+  }
+
   .tool-card__pill {
     position: absolute;
     top: var(--space-3);
@@ -146,12 +161,13 @@ const hubAssessments = assessments.filter((a) => !a.hideFromHub);
     letter-spacing: 0.02em;
   }
 
-  /* Small screens: let cards take the full narrow column width. */
   @media (max-width: 560px) {
-    .tool-card {
-      flex: 0 0 auto;
-      width: 100%;
-      max-width: 280px;
+    .picker__grid {
+      grid-template-columns: 1fr;
+      max-width: 360px;
+    }
+    .tool-card__inner {
+      min-height: 0;
     }
   }
 </style>
