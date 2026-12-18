@@ -195,8 +195,8 @@
             <p class="field__hint field__hint--warn">Possible correction marks were removed before reading — please verify against the scan.</p>
           {:else if requireArea}
             <p class="field__hint field__hint--warn">From the scanned sheet — please verify against the scan.</p>
-          {:else if !review}
-            <p class="field__hint">The questions below will refer to “{area.trim() ? area.trim().toLowerCase() : '…'}”.</p>
+          {:else if !review && area.trim()}
+            <p class="field__hint">The questions below will refer to “{area.trim().toLowerCase()}”.</p>
           {/if}
         </div>
       {:else}

@@ -207,7 +207,8 @@
     margin-bottom: var(--space-4);
   }
 
-  .field__input--area {
+  /* Two classes so it beats the narrow .field__input width below. */
+  .field__input.field__input--area {
     width: 100%;
     max-width: 28rem;
   }
