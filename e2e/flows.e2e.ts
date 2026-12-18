@@ -8,6 +8,13 @@ import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { SCREENERS } from '../src/assessments/screeners';
 import { assessmentBySlug } from '../src/assessments/registry';
+import { PDFDocument, PDFRadioGroup } from 'pdf-lib';
+import { generateCombinedAnswerSheets } from '../src/lib/omr/sheet';
+import { MSI_OMR_TEMPLATE } from '../src/assessments/msi/omr-template';
+import { BRIEFSLANSS_OMR_TEMPLATE } from '../src/assessments/briefslanss/omr-template';
+import { FREBAQ_OMR_TEMPLATE } from '../src/assessments/frebaq/omr-template';
+import { PHQ4_OMR_TEMPLATE } from '../src/assessments/phq4/omr-template';
+import { TIDS_OMR_TEMPLATE } from '../src/assessments/tids/omr-template';
 
 /**
  * Pick option `idx` (or the last one, if fewer) in every rating group,
@@ -33,6 +40,35 @@ async function expectPdf(page: Page, button: RegExp): Promise<string> {
   expect(bytes.subarray(0, 5).toString()).toBe('%PDF-');
   return download.suggestedFilename();
 }
+
+/**
+ * Record every request that goes anywhere but this site. Patient data must
+ * never leave the browser (CLAUDE.md), so every test fails if a page contacts
+ * another host. `data:` and `blob:` URLs stay inside the browser and are fine.
+ * The CSP already blocks most hosts; this also catches requests it lets
+ * through (Hugging Face, allowed for the handwriting model). No flow here loads the handwriting model; a test that does must allow
+ * Hugging Face explicitly.
+ */
+function watchOutsideRequests(page: Page, baseURL: string): string[] {
+  const site = new URL(baseURL).origin;
+  const outside: string[] = [];
+  const check = (url: string) => {
+    if (url.startsWith('data:') || url.startsWith('blob:')) return;
+    if (new URL(url).origin !== site && !outside.includes(url)) outside.push(url);
+  };
+  // Page and context events together cover the page, its frames and workers.
+  page.on('request', (r) => check(r.url()));
+  page.context().on('request', (r) => check(r.url()));
+  return outside;
+}
+
+let outsideRequests: string[] = [];
+test.beforeEach(({ page, baseURL }) => {
+  outsideRequests = watchOutsideRequests(page, baseURL!);
+});
+test.afterEach(() => {
+  expect(outsideRequests, 'requests to a host other than this site').toEqual([]);
+});
 
 /** Fail the test on any uncaught page error or console error. */
 function watchErrors(page: Page): string[] {
@@ -126,6 +162,60 @@ test('Pain Classification, professional: manual scores → classification → PD
   await expect(page.locator('.sub--flag')).toHaveCount(3);
   await expect(page.locator('.outlook-section__ref')).toContainText('PLoS One. 2021');
   await expectPdf(page, /Download results/);
+  expect(errors).toEqual([]);
+});
+
+test('Pain Classification, professional: take a test in the pop-up → card filled', async ({ page }) => {
+  const errors = watchErrors(page);
+  await startPainClassification(page, /healthcare professional/);
+  const card = page.locator('.card').filter({ hasText: 'Anxiety & Depression' });
+  await expect(card).not.toHaveClass(/card--done/);
+
+  await card.getByRole('button', { name: 'Take test' }).click();
+  const dialog = page.getByRole('dialog');
+  await answerAll(page, 99); // top answer on every item: PHQ-4 total 12
+  await dialog.getByRole('button', { name: 'Done' }).click();
+  await expect(dialog).toHaveCount(0);
+
+  await expect(card).toHaveClass(/card--done/);
+  await expect(card.locator('input[type=number]')).toHaveValue('12');
+  await expect(card.getByRole('button', { name: 'Edit the response' })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('Pain Classification, professional: upload a filled PDF → confirm → classification', async ({ page }) => {
+  const errors = watchErrors(page);
+  // The combined "all tests" PDF, made by the app's own sheet code, with the
+  // first option picked in every question (made-up answers; all scores 0).
+  const doc = await PDFDocument.load(
+    await generateCombinedAnswerSheets(
+      [MSI_OMR_TEMPLATE, BRIEFSLANSS_OMR_TEMPLATE, FREBAQ_OMR_TEMPLATE, PHQ4_OMR_TEMPLATE, TIDS_OMR_TEMPLATE].map(
+        (template) => ({ template }),
+      ),
+    ),
+  );
+  for (const field of doc.getForm().getFields()) {
+    if (field instanceof PDFRadioGroup) field.select(field.getOptions()[0]);
+  }
+  const pdf = Buffer.from(await doc.save());
+
+  await startPainClassification(page, /healthcare professional/);
+  await page.getByRole('button', { name: 'Upload completed tests' }).click();
+  await page
+    .getByRole('dialog')
+    .locator('input[type=file]')
+    .setInputFiles({ name: 'all-tests.pdf', mimeType: 'application/pdf', buffer: pdf });
+
+  // Each test opens pre-filled for a person to confirm.
+  for (let i = 0; i < 5; i++) {
+    await page.getByRole('dialog').getByRole('button', { name: /^Confirm/ }).click();
+  }
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.locator('.card--done')).toHaveCount(5);
+
+  await page.getByRole('button', { name: /See results/ }).click();
+  await page.waitForURL('**/pain-classification/results/');
+  await expect(page.locator('.scale__tick--active .scale__zone')).toHaveText('Recovery likely'); // TIDS 0
   expect(errors).toEqual([]);
 });
 

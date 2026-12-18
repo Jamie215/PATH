@@ -35,6 +35,8 @@ npm run test:e2e                             # browser tests against dist/; CI r
   only in `sessionStorage` under the `path:` prefix (`src/lib/storage.ts`). They are
   wiped by `src/lib/session-clear.ts`. Add no network calls, analytics, logging
   services or persistent storage for patient data.
+  The browser tests (`e2e/flows.e2e.ts`) fail if any page contacts a host other
+  than the site itself.
 - **One outside host:** Hugging Face, for the handwriting model only. The CSP is
   `security.csp` in `astro.config.mjs` (`HUGGING_FACE` list), and other headers
   are in `public/_headers`. Don't loosen either. Serve every other asset locally.

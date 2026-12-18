@@ -5,6 +5,12 @@ on:
   push:
     branches: [main]
 
+# A new push to the same branch or pull request stops the run that is now
+# out of date.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -19,5 +25,18 @@ jobs:
       - run: npm test
       - run: npm run build
       # Browser smoke tests against the build above (see playwright.config.ts).
-      - run: npx playwright install --with-deps chromium
+      # Keep the downloaded browser between runs, keyed on the Playwright
+      # version. On a cache hit only the system libraries are installed.
+      - name: Read Playwright version
+        id: pw
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        id: pw-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
+      - if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+      - if: steps.pw-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
       - run: npm run test:e2e
