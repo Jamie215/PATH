@@ -158,7 +158,7 @@ test('Pain Classification, professional: manual scores → classification → PD
   await page.waitForURL('**/pain-classification/results/');
   await expect(page.locator('main')).toContainText('Mood-Dominant');
   await expect(page.locator('main')).toContainText('65.7%'); // TIDS does not change the model
-  await expect(page.locator('.scale__tick--active .scale__zone')).toHaveText('Uncertain');
+  await expect(page.locator('.scale__tick--active .scale__zone')).toHaveText('Moderate or unknown risk');
   await expect(page.locator('.sub--flag')).toHaveCount(3);
   await expect(page.locator('.outlook-section__ref')).toContainText('PLoS One. 2021');
   await expectPdf(page, /Download results/);
@@ -215,7 +215,7 @@ test('Pain Classification, professional: upload a filled PDF → confirm → cla
 
   await page.getByRole('button', { name: /See results/ }).click();
   await page.waitForURL('**/pain-classification/results/');
-  await expect(page.locator('.scale__tick--active .scale__zone')).toHaveText('Recovery likely'); // TIDS 0
+  await expect(page.locator('.scale__tick--active .scale__zone')).toHaveText('Recovery predicted'); // TIDS 0
   expect(errors).toEqual([]);
 });
 

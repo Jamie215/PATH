@@ -174,7 +174,11 @@ describe('recovery outlook', () => {
   });
 
   it('names the zones from best to worst outlook as the score rises', () => {
-    expect(TIDS_OUTLOOK.bands.map((b) => b.zone)).toEqual(['Recovery likely', 'Uncertain', 'Recovery unlikely']);
+    expect(TIDS_OUTLOOK.bands.map((b) => b.zone)).toEqual([
+      'Recovery predicted',
+      'Moderate or unknown risk',
+      'Minimal or no recovery predicted',
+    ]);
   });
 
   it('cites the cut-score paper with its DOI and the CC BY-NC-SA licence', () => {
