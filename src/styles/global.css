@@ -32,7 +32,8 @@
   /* Semantic colors (for charts/states later) */
   --color-accent-warm: #C97B4F;   /* complement for somatic vs non-somatic */
   --color-success: #2E7D5B;
-  --color-warning: #B8860B;
+  --color-warning: #B8860B;       /* borders, icons, tints: 3.2:1, too light for text */
+  --color-warning-text: #8A6508;  /* warning text: 5.3:1 on white (WCAG AA) */
   --color-danger: #B43A3A;
   --color-warning-tint: #FDF6E3;
 
@@ -255,9 +256,14 @@ button {
 }
 
 .field__hint {
-  color: var(--color-warning);
+  color: var(--color-text-muted);
   font-size: 0.85rem;
   margin: var(--space-2) 0 0 0;
+}
+
+/* A hint that asks the user to check something (e.g. a scanned value). */
+.field__hint--warn {
+  color: var(--color-warning-text);
 }
 
 /* Visually hidden but available to assistive tech (and programmatic click). */

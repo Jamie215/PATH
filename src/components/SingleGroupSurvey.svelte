@@ -190,11 +190,11 @@
           {#if areaMissing}
             <p class="field__error">This was written on the scanned sheet — please enter it from the scan.</p>
           {:else if areaCorrection === 'unread'}
-            <p class="field__hint">Correction marks made this hard to read automatically — please enter it from the scan above.</p>
+            <p class="field__hint field__hint--warn">Correction marks made this hard to read automatically — please enter it from the scan above.</p>
           {:else if areaCorrection === 'cleaned'}
-            <p class="field__hint">Possible correction marks were removed before reading — please verify against the scan.</p>
+            <p class="field__hint field__hint--warn">Possible correction marks were removed before reading — please verify against the scan.</p>
           {:else if requireArea}
-            <p class="field__hint">From the scanned sheet — please verify against the scan.</p>
+            <p class="field__hint field__hint--warn">From the scanned sheet — please verify against the scan.</p>
           {:else if !review}
             <p class="field__hint">The questions below will refer to “{area.trim() ? area.trim().toLowerCase() : '…'}”.</p>
           {/if}

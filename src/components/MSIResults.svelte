@@ -297,7 +297,7 @@
 
   .verdict--unclear {
     background: color-mix(in srgb, var(--color-warning) 14%, transparent);
-    color: var(--color-warning);
+    color: var(--color-warning-text);
   }
 
   /* ----- Charts ----- */

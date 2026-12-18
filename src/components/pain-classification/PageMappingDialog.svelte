@@ -171,7 +171,7 @@
 
   .mapping__note {
     font-size: 0.8rem;
-    color: var(--color-warning);
+    color: var(--color-warning-text);
   }
 
   .mapping__note--dup {
