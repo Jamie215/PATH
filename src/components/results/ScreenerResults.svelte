@@ -97,7 +97,7 @@
       <p class="comments-body">{result.comments}</p>
     </section>
 
-    <ResultsActions redoHref={homeHref} error={pdf.error} />
+    <ResultsActions redoHref={homeHref} editHref={homeHref} error={pdf.error} />
   </div>
 {/if}
 

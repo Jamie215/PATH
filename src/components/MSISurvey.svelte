@@ -24,6 +24,7 @@
   import type { Role } from '../assessments/registry';
   import { score, type MSIResponse } from '../assessments/msi/scoring';
   import { get as storeGet, set as storeSet, keys } from '../lib/storage';
+  import { splitSavedResponse } from './survey/saved-response';
   import { assessmentUrl, resultsUrl } from '../lib/routes';
 
   interface Props extends EmbeddedSurveyProps {
@@ -48,11 +49,20 @@
   const uid = $props.id();
   const questionId = (symptom: string) => `${uid}-q-${symptom}`;
 
+  // On the standalone page (not embedded, nothing passed in), pick up answers
+  // already saved this session, so "Edit answers" on the results page (or the
+  // Back button) returns to a filled-in form.
+  // svelte-ignore state_referenced_locally
+  const saved =
+    initialAnswers === undefined && !onComplete
+      ? splitSavedResponse(storeGet<Record<string, number | string>>(keys.response('msi')))
+      : null;
+
   // Seed from the initial props once; afterwards the form owns its state.
   // svelte-ignore state_referenced_locally
-  let answers = $state<Record<string, number>>({ ...(initialAnswers ?? {}) });
+  let answers = $state<Record<string, number>>({ ...(initialAnswers ?? saved?.answers ?? {}) });
   // svelte-ignore state_referenced_locally
-  let comments = $state(initialComments ?? '');
+  let comments = $state(initialComments ?? saved?.comments ?? '');
   let submitAttempted = $state(false);
   let ready = $state(false);
 

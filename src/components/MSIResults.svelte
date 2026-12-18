@@ -14,7 +14,7 @@
   import ResultsHeader from './results/ResultsHeader.svelte';
   import ResultsActions from './results/ResultsActions.svelte';
   import { get as storeGet, keys } from '../lib/storage';
-  import { assessmentUrl } from '../lib/routes';
+  import { assessmentUrl, MSI_SURVEY } from '../lib/routes';
   import { PatientNameField, PdfDownload } from '../lib/results.svelte';
   import {
     MAX,
@@ -178,7 +178,7 @@
     </section>
 
     <!-- Actions -->
-    <ResultsActions redoHref={assessmentUrl('msi')} error={pdf.error} />
+    <ResultsActions redoHref={assessmentUrl('msi')} editHref={MSI_SURVEY} error={pdf.error} />
   </div>
 {/if}
 

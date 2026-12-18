@@ -15,7 +15,8 @@
   import SurveyShell from './survey/SurveyShell.svelte';
   import QuestionItem from './survey/QuestionItem.svelte';
   import type { EmbeddedSurveyProps } from './survey/types';
-  import { set as storeSet, keys } from '../lib/storage';
+  import { get as storeGet, set as storeSet, keys } from '../lib/storage';
+  import { splitSavedResponse } from './survey/saved-response';
   import { resultsUrl } from '../lib/routes';
   import { screenerBySlug } from '../assessments/screeners';
 
@@ -54,21 +55,30 @@
 
   const normalize = (text: string): string => (areaField ? areaField.normalize(text) : text.trim());
 
+  // On the standalone page (not embedded, nothing passed in), pick up answers
+  // already saved this session, so "Edit answers" on the results page (or the
+  // Back button) returns to a filled-in form.
+  // svelte-ignore state_referenced_locally
+  const saved =
+    initialAnswers === undefined && !onComplete && !review
+      ? splitSavedResponse(storeGet<Record<string, number | string>>(keys.response(def.slug)))
+      : null;
+
   // Seed from the initial props once; afterwards the form owns its state.
   // svelte-ignore state_referenced_locally
-  let answers = $state<Record<string, number>>({ ...(initialAnswers ?? {}) });
+  let answers = $state<Record<string, number>>({ ...(initialAnswers ?? saved?.answers ?? {}) });
   // `area` is the live text in the input; `confirmedArea` is the value woven
   // into the questions — it only changes when the user presses "Confirm"
   // (or, in review, tracks the live text so scanned edits reflect immediately).
   // svelte-ignore state_referenced_locally
-  let area = $state(initialArea ?? '');
+  let area = $state(initialArea ?? saved?.area ?? '');
   // svelte-ignore state_referenced_locally
-  let confirmedArea = $state(initialArea ? normalize(initialArea) : '');
+  let confirmedArea = $state(normalize(initialArea ?? saved?.area ?? ''));
   // Whether the area input is expanded for (re-)entry. Fresh flow starts open
   // when nothing is confirmed yet; the user can reopen it via "Change area".
   let editingArea = $state(false);
   // svelte-ignore state_referenced_locally
-  let comments = $state(initialComments ?? '');
+  let comments = $state(initialComments ?? saved?.comments ?? '');
   let submitAttempted = $state(false);
 
   // In review the questions personalize from the live text (there's no confirm

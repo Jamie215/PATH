@@ -213,7 +213,7 @@
       {/each}
     </ul>
 
-    <ResultsActions redoHref={PAIN_CLASSIFICATION.intake} error={pdf.error} />
+    <ResultsActions redoHref={PAIN_CLASSIFICATION.intake} editHref={PAIN_CLASSIFICATION.acute} error={pdf.error} />
   </section>
 {/if}
 
