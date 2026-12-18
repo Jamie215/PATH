@@ -51,7 +51,7 @@
       </div>
     </div>
     <div class="card__actions">
-      <button type="button" class="btn btn--success card__btn" onclick={onTakeTest}>
+      <button type="button" class="btn btn--next card__btn" onclick={onTakeTest}>
         {hasResponse ? 'Edit the response' : 'Take test'}
       </button>
       {#if child.omrTemplate}
@@ -195,6 +195,7 @@
   }
 
   .card__btn {
+    white-space: nowrap;
     padding: var(--space-2) var(--space-4);
     font-size: 0.85rem;
   }
@@ -257,14 +258,6 @@
   }
 
 
-  .btn--success {
-    background: var(--color-success);
-    color: var(--color-bg);
-    white-space: nowrap;
-  }
-  .btn--success:hover {
-    background: color-mix(in srgb, var(--color-success) 88%, black);
-  }
 
   @media (max-width: 640px) {
     .card__header {
