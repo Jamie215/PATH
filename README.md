@@ -42,6 +42,8 @@ npm run test:e2e # browser smoke tests against dist/ (run after build)
 CI (`.github/workflows/ci.yml`) runs `check`, `test`, `build` and `test:e2e`
 on every pull request and on `main`. The browser tests (`e2e/`) use
 Playwright: they take each survey, open its results and download the PDF.
+They also fail if any page contacts a host other than the site itself,
+as a check that patient data never leaves the browser.
 On a new machine, run `npx playwright install chromium` once first.
 
 ## Project structure

@@ -34,6 +34,35 @@ async function expectPdf(page: Page, button: RegExp): Promise<string> {
   return download.suggestedFilename();
 }
 
+/**
+ * Record every request that goes anywhere but this site. Patient data must
+ * never leave the browser (CLAUDE.md), so every test fails if a page contacts
+ * another host. `data:` and `blob:` URLs stay inside the browser and are fine.
+ * The CSP already blocks most hosts; this also catches requests it lets
+ * through (Hugging Face, allowed for the handwriting model). No flow here loads the handwriting model; a test that does must allow
+ * Hugging Face explicitly.
+ */
+function watchOutsideRequests(page: Page, baseURL: string): string[] {
+  const site = new URL(baseURL).origin;
+  const outside: string[] = [];
+  const check = (url: string) => {
+    if (url.startsWith('data:') || url.startsWith('blob:')) return;
+    if (new URL(url).origin !== site && !outside.includes(url)) outside.push(url);
+  };
+  // Page and context events together cover the page, its frames and workers.
+  page.on('request', (r) => check(r.url()));
+  page.context().on('request', (r) => check(r.url()));
+  return outside;
+}
+
+let outsideRequests: string[] = [];
+test.beforeEach(({ page, baseURL }) => {
+  outsideRequests = watchOutsideRequests(page, baseURL!);
+});
+test.afterEach(() => {
+  expect(outsideRequests, 'requests to a host other than this site').toEqual([]);
+});
+
 /** Fail the test on any uncaught page error or console error. */
 function watchErrors(page: Page): string[] {
   const errors: string[] = [];
